@@ -1,0 +1,34 @@
+window.__bkHooks={
+ key:function(){return String(cur)+"|"+tab},
+ ok:function(k){var c=k.split("|")[0];return c==="null"||c==="lab"||c==="plan"||c.indexOf("subj:")===0||(c.indexOf(":")<0)},
+ apply:function(k){var p=k.split("|");cur=p[0]==="null"?null:p[0];tab=p[1]||"learn";DR=null;ER=null;qi=0;qscore=0;qmiss=[];qlock=false;fi=0;flipped=false;deck=null;ri=0;rshown=false;rdeck=null;render();window.scrollTo(0,0)},
+ isHome:function(){return cur===null},
+ goHome:function(){cur=null;render();window.scrollTo(0,0)},
+ overlays:[
+  function(){var t=document.getElementById("tourcard");if(t&&getComputedStyle(t).display!=="none"){tourEnd();return true}},
+  function(){var e=document.querySelector(".fov,.shov");if(e){e.remove();return true}},
+  function(){if(typeof fullV!=="undefined"&&fullV){killFull();return true}}
+ ],
+ wrap:function(sync){var _r=render;render=function(){var r=_r.apply(this,arguments);sync();return r}}
+};
+/* phone back button: step back inside the app */
+(function(){
+if(window.__bk)return;
+var H=window.__bkHooks;if(!H)return;
+window.__bk=1;var stack=[],last=null,pop=0;
+function closeTop(){var o=H.overlays||[];for(var i=0;i<o.length;i++){try{if(o[i]())return true}catch(e){}}return false}
+function stepBack(){
+ var now=H.key();
+ while(stack.length){var k=stack.pop();if(k!==now&&H.ok(k)){pop=1;try{H.apply(k)}finally{pop=0}last=H.key();return true}}
+ if(H.isHome&&!H.isHome()&&H.goHome){pop=1;try{H.goHome()}finally{pop=0}last=H.key();return true}
+ return false}
+window.__bkSync=function(){var n=H.key();if(n!==last){if(!pop&&last!==null){if(stack[stack.length-1]===n)stack.pop();else{stack.push(last);if(stack.length>60)stack.shift()}}last=n}};
+function guard(){try{history.pushState({g:1},"")}catch(e){}}
+try{history.replaceState({b:1},"");guard()}catch(e){}
+addEventListener("popstate",function(){
+ var s=history.state;if(s&&s.g)return;
+ if(closeTop()||stepBack()){guard();return}
+ history.back()});
+last=H.key();
+if(H.wrap)H.wrap(window.__bkSync);
+})();
