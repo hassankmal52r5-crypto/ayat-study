@@ -24,7 +24,10 @@ function stepBack(){
  return false}
 window.__bkSync=function(){var n=H.key();if(n!==last){if(!pop&&last!==null){if(stack[stack.length-1]===n)stack.pop();else{stack.push(last);if(stack.length>60)stack.shift()}}last=n}};
 function guard(){try{history.pushState({g:1},"")}catch(e){}}
-try{history.replaceState({b:1},"");guard()}catch(e){}
+try{history.replaceState({b:1},"")}catch(e){}
+var armed=0,EV=["pointerup","touchend","click","keydown"];
+function arm(){if(armed)return;armed=1;EV.forEach(function(t){removeEventListener(t,arm,true)});guard()}
+EV.forEach(function(t){addEventListener(t,arm,true)});
 addEventListener("popstate",function(){
  var s=history.state;if(s&&s.g)return;
  if(closeTop()||(H.step?H.step():stepBack())){guard();return}
