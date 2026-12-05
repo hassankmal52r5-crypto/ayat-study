@@ -1,10 +1,10 @@
-const CACHE = "ayatstudy-v32";
+const CACHE = "ayatstudy-v33";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "icon-192.svg", "icon-512.svg", "icon-maskable-512.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.startsWith("ayatstudy-")).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // network first (fresh content when online), cache fallback (works offline)
 self.addEventListener("fetch", (e) => {
