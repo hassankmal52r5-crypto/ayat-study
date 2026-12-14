@@ -132,7 +132,7 @@ window.S1NOTES = window.S1NOTES || {};
   /* fund18 exists in the Drive folder but was never in the app data. */
   function ensureFund18() {
     try {
-      if (!window.DATA || !window.SUBJECTS || !SUBJECTS.fund) return;
+      if (typeof DATA === "undefined" || typeof SUBJECTS === "undefined" || !SUBJECTS.fund) return;
       var title = "Contrast studies and contrast media";
       if (!DATA.fund18) {
         DATA.fund18 = {slides: 30, name: "Fundamentals of Radiography", short: "Fund",
