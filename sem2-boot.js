@@ -63,9 +63,10 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     "s1-physio.js",
     "s1-physio-b.js",
     "s1-physics.js",
-    "s1-physics-b.js"
+    "s1-physics-b.js",
+    "s1-physics-c.js"
   ];
-  var s1v = "20261214s1b", j = 0, s1waiting = 0;
+  var s1v = "20261214s1c", j = 0, s1waiting = 0;
 
   /* Copy every semester-2 lecture that is loaded into the app's DATA.
      DATA is a top-level const in index.html, so it is reachable here as a
