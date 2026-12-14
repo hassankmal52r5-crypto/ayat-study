@@ -1,3 +1,6 @@
+/* One boot only: index.html references this file twice; the second copy must not append the content files again. */
+if (window.__ayatBoot) { } else {
+window.__ayatBoot = 1;
 /* Semester 2 loader. index.html calls this after the app script.
    Files load in order: subject content first, then the picker overlay. */
 (function () {
@@ -32,7 +35,7 @@
     "sem2-sect-5.js",
     "15-sem2-core.js"
   ];
-  var v = "20261214p4", i = 0;
+  var v = "20261214s1", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
@@ -43,3 +46,5 @@
   }
   next();
 })();
+
+}
