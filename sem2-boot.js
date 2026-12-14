@@ -38,7 +38,7 @@ window.__ayatBoot = 1;
     "sem2-sect-5.js",
     "15-sem2-core.js"
   ];
-  var v = "20261214bootH", i = 0; window.S1V = v;
+  var v = "20261214bootJ", i = 0; window.S1V = v;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
