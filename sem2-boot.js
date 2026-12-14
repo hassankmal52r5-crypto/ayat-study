@@ -19,9 +19,15 @@
     "sem2-phys-2.js",
     "sem2-phys-3.js",
     "sem2-phys-4.js",
+    "sem2-prot-1.js",
+    "sem2-prot-2.js",
+    "sem2-prot-3.js",
+    "sem2-prot-4.js",
+    "sem2-prot-5.js",
+    "sem2-prot-6.js",
     "15-sem2-core.js"
   ];
-  var v = "6", i = 0;
+  var v = "7", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
