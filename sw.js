@@ -1,4 +1,4 @@
-const CACHE = "ayatstudy-v40";
+const CACHE = "ayatstudy-v41";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "16-sem2-path2-1.js", "17-sem2-path2-2.js", "sem2-path2-3.js", "sem2-path2-4.js", "sem2-instr-1.js", "sem2-instr-2.js", "sem2-tech-1.js", "sem2-tech-2.js", "sem2-tech-3.js", "sem2-tech-4.js", "sem2-comm-1.js", "sem2-comm-2.js", "sem2-comm-3.js", "sem2-phys-1.js", "sem2-phys-2.js", "sem2-phys-3.js", "sem2-phys-4.js", "sem2-prot-1.js", "sem2-prot-2.js", "sem2-prot-3.js", "sem2-prot-4.js", "sem2-prot-5.js", "sem2-prot-6.js", "sem2-sect-1.js", "sem2-sect-2.js", "sem2-sect-3.js", "sem2-sect-4.js", "sem2-sect-5.js", "15-sem2-core.js", "icon-192.svg", "icon-512.svg", "icon-maskable-512.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(() => self.skipWaiting()));
