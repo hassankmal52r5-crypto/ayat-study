@@ -15,6 +15,7 @@ window.__ayatBoot = 1;
     "sem2-tech-2.js",
     "sem2-tech-3.js",
     "sem2-tech-4.js",
+ "sem2-tech-4b.js",
     "sem2-comm-1.js",
     "sem2-comm-2.js",
     "sem2-comm-3.js",
@@ -44,7 +45,7 @@ window.__ayatBoot = 1;
     "sem2-sect-5.js",
     "15-sem2-core.js"
   ];
-  var v = "20261214bootQ", i = 0; window.S1V = v;
+  var v = "20261214bootR", i = 0; window.S1V = v;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
