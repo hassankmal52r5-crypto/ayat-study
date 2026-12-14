@@ -1,0 +1,105 @@
+/* Semester 2 overlay: adds a semester picker and Semester 2 subjects.
+   Semester 1 code, data and the study plan are left untouched. */
+(function () {
+  if (!window.SEM2) return;
+  var S2 = window.SEM2;
+
+  /* lecture content goes into DATA so the existing lecture pages work */
+  for (var k in S2.data) { DATA[k] = S2.data[k]; }
+
+  var SEM1 = ["elec", "anat", "path", "physio", "physics", "fund", "care"];
+
+  function subs2() { return Object.keys(S2.subjects); }
+  function built2(subj) {
+    var r = [], d = S2.subjects[subj];
+    (d.titles || []).forEach(function (t, i) { var lid = subj + (i + 1); if (DATA[lid]) r.push(lid); });
+    return r;
+  }
+  function semSubs(n) {
+    if (n === 1) return SEM1.filter(function (k) { return builtLecs(k).length > 0; });
+    return subs2().filter(function (k) { return built2(k).length > 0; });
+  }
+  function semCount(n) {
+    var t = 0;
+    semSubs(n).forEach(function (k) { t += (n === 1 ? builtLecs(k).length : built2(k).length); });
+    return t;
+  }
+  function defOf(subj) { return S2.subjects[subj] || SUBJECTS[subj]; }
+  function lecsOf(subj) { return S2.subjects[subj] ? built2(subj) : builtLecs(subj); }
+
+  window.semSubs = semSubs;
+  window.semCount = semCount;
+  window.goSem = function (n) { cur = "sem" + n; render(); window.scrollTo(0, 0); };
+
+  window.headerHome = function () {
+    hdr.innerHTML = '<div class="hrow"><h1>Ayat Study · آيات ستدي</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · Semester 2 · offline</p>';
+  };
+
+  window.home = function () {
+    headerHome();
+    var h = "";
+    [1, 2].forEach(function (n) {
+      var subs = semSubs(n), nl = semCount(n);
+      h += '<button class="card subj" onclick="goSem(' + n + ')">' +
+        '<h2>Semester ' + n + '</h2><div class="lec">' + subs.length + ' subjects · ' + nl + ' lectures in the app</div>' +
+        '</button>';
+    });
+    h += '<div class="footer-note">اختاري السمستر الأول، وبعدها المادة.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
+    app.innerHTML = h;
+  };
+
+  window.semView = function (n) {
+    var subs = semSubs(n);
+    hdr.innerHTML = '<button class="back" onclick="goHome()">&#8592; Semesters</button><div class="hrow"><h1>Semester ' + n + '</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>' + subs.length + ' subjects · offline</p>';
+    var h = "";
+    subs.forEach(function (subj) {
+      var d = defOf(subj), nB = lecsOf(subj).length, nT = (d.titles || []).length;
+      h += '<button class="card subj" onclick="goSubj(\'' + subj + '\')">' +
+        '<h2>' + d.name + '</h2><div class="lec">' + (nB === nT ? nT + ' lectures' : nB + ' of ' + nT + ' lectures in the app') + '</div>' +
+        '</button>';
+    });
+    if (n === 1) {
+      var pl = planStats();
+      h += '<button class="card subj" onclick="goPlan()">' +
+        '<h2>Study plan - جدول المذاكرة</h2><div class="lec">' +
+        (pl.state === "before" ? "Plan starts Sat " + fmtD(pl.start) : (pl.state === "after" ? "Plan finished · " : "") + (pl.state === "in" || pl.state === "after" ? (pl.today > 0 ? pl.today + (pl.today === 1 ? " session today" : " sessions today") : "No sessions today") + " · week " + pl.week + " of " + PLAN_WEEKS : "")) +
+        '</div><div class="bar"><div style="width:' + pl.pct + '%"></div></div>' +
+        '<div class="pct">' + pl.done + '/' + pl.total + ' sessions done (' + pl.pct + '%)</div></button>';
+      h += '<div class="footer-note">Content from your lecture slides only. Built from Semester 1 lectures.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
+    } else {
+      h += '<div class="footer-note">Content from your lecture slides only. Built from the Semester 2 folder.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
+    }
+    app.innerHTML = h;
+  };
+
+  window.picker = function (subj) {
+    var d = defOf(subj);
+    var sem = S2.subjects[subj] ? 2 : 1;
+    hdr.innerHTML = '<button class="back" onclick="goSem(' + sem + ')">&#8592; Subjects</button><div class="hrow"><h1>' + d.name + '</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختاري المحاضرة · pick a lecture</p>';
+    var h = "";
+    (d.titles || []).forEach(function (t, i) {
+      var lid = subj + (i + 1), built = !!DATA[lid];
+      if (built) {
+        var dd = DATA[lid];
+        h += '<button class="card subj" onclick="goLec(\'' + lid + '\')">' +
+          '<h2>Lecture ' + (i + 1) + '</h2><div class="lec">' + t + '</div>' +
+          '<div class="pct">' + (dd.slides ? dd.slides + " slides · " : "") + dd.quiz.length + ' quiz Qs · ' + dd.recall.length + ' recall Qs</div>' +
+          '</button>';
+      } else {
+        h += '<div class="card subj" style="opacity:.55;cursor:default">' +
+          '<h2>Lecture ' + (i + 1) + '</h2><div class="lec">' + t + '</div>' +
+          '<div class="pct">not in the app yet</div></div>';
+      }
+    });
+    app.innerHTML = h;
+  };
+
+  var R = window.render;
+  window.render = function () {
+    if (!cur) { home(); return; }
+    if (cur === "sem1" || cur === "sem2") { semView(+cur.slice(3)); return; }
+    return R.apply(this, arguments);
+  };
+
+  render();
+})();
