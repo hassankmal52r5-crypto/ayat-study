@@ -6,9 +6,11 @@
     "17-sem2-path2-2.js",
     "sem2-path2-3.js",
     "sem2-path2-4.js",
+    "sem2-instr-1.js",
+    "sem2-instr-2.js",
     "15-sem2-core.js"
   ];
-  var v = "2", i = 0;
+  var v = "3", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
