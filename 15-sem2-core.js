@@ -189,3 +189,7 @@ window.S1NOTES = window.S1NOTES || {};
     };
   }
 })();
+
+/* The home card counts are computed by index.html before this file registers
+   fund18, so refresh the current screen once everything is registered. */
+try { if (typeof window.render === "function") window.render(); } catch (e) {}
