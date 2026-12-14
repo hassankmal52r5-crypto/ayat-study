@@ -129,7 +129,22 @@
 window.S1NOTES = window.S1NOTES || {};
 (function () {
   var LOADED = {}, TRYING = {}, WAIT = {};
+  /* fund18 exists in the Drive folder but was never in the app data. */
+  function ensureFund18() {
+    try {
+      if (!window.DATA || !window.SUBJECTS || !SUBJECTS.fund) return;
+      var title = "Contrast studies and contrast media";
+      if (!DATA.fund18) {
+        DATA.fund18 = {slides: 30, name: "Fundamentals of Radiography", short: "Fund",
+          lec: "Lecture 18 - " + title, sections: []};
+      }
+      var t = SUBJECTS.fund.titles;
+      if (t && t.indexOf(title) < 0) t.splice(17, 0, title);
+    } catch (e) {}
+  }
+  ensureFund18();
   function applySubject(subj) {
+    ensureFund18();
     for (var lid in S1NOTES) {
       if (String(lid).replace(/\d+$/, "") !== subj) continue;
       if (!DATA[lid]) continue;
