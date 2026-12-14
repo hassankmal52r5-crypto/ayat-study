@@ -1,8 +1,8 @@
-/* Semester 2 loader. index.html references this file twice (a fixed ?v=1 tag
-   plus a timestamped tag), so this file must be safe to run more than once:
-   it never loads the same content file twice, it always makes the semester-2
-   lecture data available to the app's DATA on demand, and it re-syncs when the
-   last file has loaded. */
+/* Semester 2 + Semester 1 notes loader. index.html references this file twice
+   (a fixed ?v=1 tag plus a timestamped tag), so this file must be safe to run
+   more than once: it never loads the same content file twice, it always makes
+   the lecture data available to the app's DATA on demand, and it re-syncs when
+   the last file has loaded. */
 window.__ayatLoaded = window.__ayatLoaded || {};
 window.__ayatBoot = (window.__ayatBoot || 0) + 1;
 (function () {
@@ -50,6 +50,22 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
   var v = "20261214bootS", i = 0, waiting = 0;
   window.S1V = v;
 
+  /* Rebuilt Semester 1 notes: the s1-*.js files fill window.S1NOTES with one
+     array of sections per lecture id. Those replace the legacy section text in
+     DATA, and Arabic is switched on by default for every section. */
+  var s1files = [
+    "s1-fund.js",
+    "s1-fund-b.js",
+    "s1-elec.js",
+    "s1-anat.js",
+    "s1-anat-b.js",
+    "s1-path.js",
+    "s1-physio.js",
+    "s1-physio-b.js",
+    "s1-physics.js"
+  ];
+  var s1v = "20261214s1a", j = 0, s1waiting = 0;
+
   /* Copy every semester-2 lecture that is loaded into the app's DATA.
      DATA is a top-level const in index.html, so it is reachable here as a
      bare identifier even though it is not a property of window. */
@@ -65,12 +81,34 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
   }
   window.__s2sync = syncS2;
 
+  function syncS1() {
+    var n = 0;
+    try {
+      if (typeof S1NOTES === "undefined" || !S1NOTES) return 0;
+      for (var k in S1NOTES) {
+        var arr = S1NOTES[k];
+        if (!arr || !arr.length) continue;
+        try {
+          if (typeof DATA === "undefined" || !DATA[k]) continue;
+          DATA[k].sections = arr;
+          for (var i = 0; i < arr.length; i++) {
+            try { if (!S.lang[arr[i].id]) S.lang[arr[i].id] = 1; } catch (e) {}
+          }
+          n++;
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return n;
+  }
+  window.__s1sync = syncS1;
+
   /* Any lecture opened before the copy has run still works. */
   function wrapGoLec() {
     var g = window.goLec;
     if (typeof g !== "function" || g.__s2wrapped) return;
     function w(lid) {
       syncS2();
+      syncS1();
       try {
         if (typeof DATA !== "undefined" && !DATA[lid] && window.SEM2 && SEM2.data && SEM2.data[lid]) {
           DATA[lid] = SEM2.data[lid];
@@ -103,7 +141,28 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     document.head.appendChild(s);
   }
 
+  function s1finish() {
+    if (s1waiting > 0) return;
+    syncS1();
+    try { if (typeof window.render === "function") window.render(); } catch (e) {}
+  }
+
+  function s1next() {
+    if (j >= s1files.length) { s1finish(); return; }
+    var f = s1files[j++];
+    if (window.__ayatLoaded[f]) { s1next(); return; }
+    window.__ayatLoaded[f] = 1;
+    s1waiting++;
+    var s = document.createElement("script");
+    s.src = f + "?v=" + s1v;
+    s.onload = function () { s1waiting--; s1next(); };
+    s.onerror = function () { s1waiting--; s1next(); };
+    document.head.appendChild(s);
+  }
+
   syncS2();
+  syncS1();
   wrapGoLec();
   next();
+  s1next();
 })();
