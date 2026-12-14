@@ -121,3 +121,49 @@
     if (changed) save();
   } catch (e) {}
 })();
+
+/* Semester 1 notes override, loaded on demand.
+   A subject's rebuilt notes live in s1-<subject>.js as
+   Object.assign(window.S1NOTES, {"<lecture id>": [sections...]});
+   the file is fetched the first time one of that subject's lectures is opened. */
+window.S1NOTES = window.S1NOTES || {};
+(function () {
+  var LOADED = {}, TRYING = {}, WAIT = {};
+  function applySubject(subj) {
+    for (var lid in S1NOTES) {
+      if (String(lid).replace(/\d+$/, "") !== subj) continue;
+      if (!DATA[lid]) continue;
+      DATA[lid].sections = S1NOTES[lid];
+      for (var i = 0; i < S1NOTES[lid].length; i++) {
+        var id = S1NOTES[lid][i].id;
+        if (id && S.lang[id] === undefined) S.lang[id] = 1;
+      }
+    }
+    try { save(); } catch (e) {}
+  }
+  function done(subj) {
+    var q = WAIT[subj] || [];
+    delete WAIT[subj]; delete TRYING[subj];
+    q.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  function loadSubject(subj, cb) {
+    if (LOADED[subj]) return cb();
+    if (TRYING[subj]) { WAIT[subj].push(cb); return; }
+    TRYING[subj] = 1; WAIT[subj] = [cb];
+    var s = document.createElement("script");
+    s.src = "s1-" + subj + ".js?v=" + (window.S1V || "1");
+    s.onload = function () { LOADED[subj] = 1; applySubject(subj); done(subj); };
+    s.onerror = function () { LOADED[subj] = 1; done(subj); };
+    document.head.appendChild(s);
+  }
+  var orig = window.goLec;
+  if (typeof orig === "function") {
+    window.goLec = function (lid, t) {
+      var subj = String(lid || "").replace(/\d+$/, "");
+      var isSem2 = window.SEM2 && SEM2.subjects && SEM2.subjects[subj];
+      if (isSem2 || LOADED[subj]) return orig(lid, t);
+      if (!(window.SUBJECTS && SUBJECTS[subj])) return orig(lid, t);
+      loadSubject(subj, function () { orig(lid, t); });
+    };
+  }
+})();
