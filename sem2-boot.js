@@ -32,7 +32,7 @@
     "sem2-sect-5.js",
     "15-sem2-core.js"
   ];
-  var v = "8", i = 0;
+  var v = "9", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
