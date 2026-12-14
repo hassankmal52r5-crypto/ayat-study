@@ -12,9 +12,12 @@
     "sem2-tech-2.js",
     "sem2-tech-3.js",
     "sem2-tech-4.js",
+    "sem2-comm-1.js",
+    "sem2-comm-2.js",
+    "sem2-comm-3.js",
     "15-sem2-core.js"
   ];
-  var v = "4", i = 0;
+  var v = "5", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
