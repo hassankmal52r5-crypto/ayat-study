@@ -32,7 +32,7 @@
     "sem2-sect-5.js",
     "15-sem2-core.js"
   ];
-  var v = "20261214d", i = 0;
+  var v = "20261214e", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
