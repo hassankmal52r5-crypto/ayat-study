@@ -23,6 +23,7 @@ window.__ayatBoot = 1;
     "sem2-phys-3.js",
     "sem2-phys-4.js",
     "sem2-phys-5.js",
+    "sem2-phys-6.js",
     "sem2-prot-1.js",
     "sem2-prot-2.js",
     "sem2-prot-3.js",
@@ -36,7 +37,7 @@ window.__ayatBoot = 1;
     "sem2-sect-5.js",
     "15-sem2-core.js"
   ];
-  var v = "20261214bootA", i = 0;
+  var v = "20261214bootC", i = 0;
   function next() {
     if (i >= files.length) return;
     var s = document.createElement("script");
