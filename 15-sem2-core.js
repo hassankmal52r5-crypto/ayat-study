@@ -103,3 +103,21 @@
 
   render();
 })();
+
+/* Arabic visible by default: every section opens with its translation shown under each part,
+   the same as the other app. Tapping a section's ع/EN switch still hides or shows it per section. */
+(function () {
+  try {
+    if (typeof S === "undefined" || typeof DATA === "undefined") return;
+    var changed = 0;
+    for (var k in DATA) {
+      var d = DATA[k];
+      if (!d || !d.sections) continue;
+      for (var i = 0; i < d.sections.length; i++) {
+        var id = d.sections[i].id;
+        if (id && S.lang[id] === undefined) { S.lang[id] = 1; changed++; }
+      }
+    }
+    if (changed) save();
+  } catch (e) {}
+})();
