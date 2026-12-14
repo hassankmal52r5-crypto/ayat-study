@@ -150,11 +150,18 @@ window.S1NOTES = window.S1NOTES || {};
     if (LOADED[subj]) return cb();
     if (TRYING[subj]) { WAIT[subj].push(cb); return; }
     TRYING[subj] = 1; WAIT[subj] = [cb];
-    var s = document.createElement("script");
-    s.src = "s1-" + subj + ".js?v=" + (window.S1V || "1");
-    s.onload = function () { LOADED[subj] = 1; applySubject(subj); done(subj); };
-    s.onerror = function () { LOADED[subj] = 1; done(subj); };
-    document.head.appendChild(s);
+    var chunks = ["s1-" + subj + ".js", "s1-" + subj + "-b.js", "s1-" + subj + "-c.js", "s1-" + subj + "-d.js"];
+    var ci = 0;
+    function nextChunk() {
+      if (ci >= chunks.length) { LOADED[subj] = 1; applySubject(subj); done(subj); return; }
+      var s = document.createElement("script");
+      s.src = chunks[ci] + "?v=" + (window.S1V || "1");
+      ci++;
+      s.onload = function () { nextChunk(); };
+      s.onerror = function () { nextChunk(); };
+      document.head.appendChild(s);
+    }
+    nextChunk();
   }
   var orig = window.goLec;
   if (typeof orig === "function") {
