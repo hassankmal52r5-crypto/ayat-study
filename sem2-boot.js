@@ -1,0 +1,21 @@
+/* Semester 2 loader. index.html calls this after the app script.
+   Files load in order: subject content first, then the picker overlay. */
+(function () {
+  var files = [
+    "16-sem2-path2-1.js",
+    "17-sem2-path2-2.js",
+    "sem2-path2-3.js",
+    "sem2-path2-4.js",
+    "15-sem2-core.js"
+  ];
+  var v = "2", i = 0;
+  function next() {
+    if (i >= files.length) return;
+    var s = document.createElement("script");
+    s.src = files[i++] + "?v=" + v;
+    s.onload = next;
+    s.onerror = next;
+    document.head.appendChild(s);
+  }
+  next();
+})();
