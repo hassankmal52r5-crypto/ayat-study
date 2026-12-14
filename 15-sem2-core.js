@@ -162,7 +162,7 @@ window.S1NOTES = window.S1NOTES || {};
       var subj = String(lid || "").replace(/\d+$/, "");
       var isSem2 = window.SEM2 && SEM2.subjects && SEM2.subjects[subj];
       if (isSem2 || LOADED[subj]) return orig(lid, t);
-      if (!(window.SUBJECTS && SUBJECTS[subj])) return orig(lid, t);
+      if (typeof SUBJECTS === "undefined" || !SUBJECTS[subj]) return orig(lid, t);
       loadSubject(subj, function () { orig(lid, t); });
     };
   }
