@@ -258,8 +258,9 @@ function inj(res, req) {
   if (ct.indexOf("text/html") < 0) return Promise.resolve(res);
   return res.text().then(function (t) {
     if (t.indexOf("hk-credit") < 0) {
-      var c = ' Designed by R.t:Hassan kmal ', i = t.lastIndexOf(" ");
-      t = i < 0 ? t + c : t.slice(0, i) + c + t.slice(i);
+      var c = '<div id="hk-credit" style="position:fixed;bottom:3px;left:0;right:0;text-align:center;font-size:10px;font-family:system-ui,sans-serif;opacity:.45;pointer-events:none;z-index:99999;direction:ltr;line-height:1.4">Designed by R.t:Hassan kmal</div>';
+      var j = t.toLowerCase().lastIndexOf("</body>");
+      t = j < 0 ? t + c : t.slice(0, j) + c + t.slice(j);
     }
     return new Response(t, { status: res.status, statusText: res.statusText, headers: { "content-type": ct } });
   });
