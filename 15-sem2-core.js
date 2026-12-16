@@ -44,7 +44,7 @@
 (function () {
   /* The picker must exist even when no Semester 2 lecture is loaded (the lock is shut and those
      files are no longer fetched at boot). An empty skeleton is enough for the locked card. */
-  window.SEM2 = window.SEM2 || { data: {}, subjects: {} };
+  window.SEM2 = window.SEM2 || { data: {}, subjects: {}, lectures: {} };
   var S2 = window.SEM2;
 
   /* lecture content goes into DATA so the existing lecture pages work */
