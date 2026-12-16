@@ -11,6 +11,7 @@
       "max-width:100%;overflow-wrap:anywhere}" +
       ".figcaprow{display:flex;align-items:center;gap:10px;margin:8px 2px 0}" +
       ".figcaprow .figcap{flex:1;margin:0;text-align:left}" +
+      "#tourcard{position:fixed;left:10px;right:10px;bottom:14px;top:auto!important;max-height:46vh;overflow:auto}" +
       ".figzoom{position:static;flex:none;width:34px;height:34px;display:flex;align-items:center;" +
       "justify-content:center;border:0;border-radius:99px;background:#ede9fe;color:#5b3fa8;cursor:pointer}";
     (document.head || document.documentElement).appendChild(st);
