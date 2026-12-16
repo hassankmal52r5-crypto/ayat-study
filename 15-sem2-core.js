@@ -262,3 +262,187 @@ window.S1NOTES = window.S1NOTES || {};
 /* The home card counts are computed by index.html before this file registers
    fund18, so refresh the current screen once everything is registered. */
 try { if (typeof window.render === "function") window.render(); } catch (e) {}
+
+/* ---------------------------------------------------------------------------
+   The look: one treatment for every tab and button in the app. Each item keeps
+   its own shape and its own words; what it gains is its own colour and an icon
+   drawn here, as paths, so nothing comes from an icon set and no emoji is used
+   as an icon. Colour, tint and icon travel together, so a tab or a button reads
+   as one thing. This lives in the content file, not in index.html, so it reaches
+   installs that already have the app without a new APK.
+   --------------------------------------------------------------------------- */
+(function () {
+  try {
+    if (document.getElementById("fac-look")) return;
+    var I = {
+      learn: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5.5A2.5 2.5 0 0 1 5.5 3H11v18H5.5A2.5 2.5 0 0 1 3 18.5z\"/><path d=\"M21 5.5A2.5 2.5 0 0 0 18.5 3H13v18h5.5A2.5 2.5 0 0 0 21 18.5z\"/></svg>",
+      notes: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2.5\"/><path d=\"M8 8.5h8M8 12.5h8M8 16.5h5\"/></svg>",
+      quiz: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4\"/><path d=\"M12 17.4h.01\"/></svg>",
+      recall: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.2 2.5 4.6 13.4h5.6l-.9 8.1 8.6-10.9h-5.6z\"/></svg>",
+      prog: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>",
+      arrow: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>",
+      compass: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg>",
+      expand: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3\"/></svg>",
+      close: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>",
+      stack: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 3 7.5l9 4.5 9-4.5z\"/><path d=\"M3 12.5 12 17l9-4.5M3 17 12 21.5 21 17\"/></svg>",
+      lock: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V7.5a4 4 0 0 1 8 0V11\"/></svg>",
+      check: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12.5 9.5 18 20 6.5\"/></svg>",
+      cross: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>",
+      tag: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.6 13.4 12 22l-9-9V3h10z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.4\"/></svg>"
+    };
+    function u(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; }
+    function mask(svg) { return u(svg) + " center/contain no-repeat"; }
+    var css =
+      ".tabs{gap:7px!important}" +
+      ".tabs button{display:flex!important;flex-direction:column!important;align-items:center;gap:4px;" +
+        "background:#fff!important;color:#6b7280!important;border-radius:14px!important;" +
+        "box-shadow:inset 0 0 0 1px #eee7fb,0 1px 3px rgba(46,16,101,.06)!important}" +
+      ".tabs button::before{content:\"\";width:18px;height:18px;background:currentColor;display:block}" +
+      ".tabs button.on{background:var(--tt)!important;color:var(--tc)!important;" +
+        "box-shadow:inset 0 0 0 1.5px var(--tc),0 2px 8px rgba(46,16,101,.10)!important}" +
+      ".tabs button:nth-child(1){--tc:#7c3aed;--tt:#f5f3ff}" +
+      ".tabs button:nth-child(2){--tc:#0d9488;--tt:#ecfdf5}" +
+      ".tabs button:nth-child(3){--tc:#c2740a;--tt:#fffbeb}" +
+      ".tabs button:nth-child(4){--tc:#e11d48;--tt:#fff1f2}" +
+      ".tabs button:nth-child(5){--tc:#2563eb;--tt:#eff6ff}" +
+      ".tabs button:nth-child(1)::before{-webkit-mask:" + mask(I.learn) + ";mask:" + mask(I.learn) + "}" +
+      ".tabs button:nth-child(2)::before{-webkit-mask:" + mask(I.notes) + ";mask:" + mask(I.notes) + "}" +
+      ".tabs button:nth-child(3)::before{-webkit-mask:" + mask(I.quiz) + ";mask:" + mask(I.quiz) + "}" +
+      ".tabs button:nth-child(4)::before{-webkit-mask:" + mask(I.recall) + ";mask:" + mask(I.recall) + "}" +
+      ".tabs button:nth-child(5)::before{-webkit-mask:" + mask(I.prog) + ";mask:" + mask(I.prog) + "}" +
+      ".back{display:inline-flex!important;align-items:center;gap:5px;background:rgba(255,255,255,.16)!important;" +
+        "border:1px solid rgba(255,255,255,.38)!important;border-radius:99px!important;padding:5px 13px 5px 9px!important;" +
+        "font-size:12.5px!important;margin:0 0 9px!important}" +
+      ".back::before{content:\"\";width:15px;height:15px;background:currentColor;-webkit-mask:" + mask(I.arrow) + ";mask:" + mask(I.arrow) + "}" +
+      ".tourbtn{display:inline-flex!important;align-items:center;gap:6px}" +
+      ".tourbtn::before{content:\"\";width:15px;height:15px;background:currentColor;-webkit-mask:" + mask(I.compass) + ";mask:" + mask(I.compass) + "}" +
+      ".chip{display:inline-flex!important;align-items:center;gap:6px}" +
+      ".chip::before{content:\"\";width:13px;height:13px;background:currentColor;opacity:.75;-webkit-mask:" + mask(I.tag) + ";mask:" + mask(I.tag) + "}" +
+      ".vexp{display:inline-flex!important;align-items:center;gap:5px}" +
+      ".vexp::before{content:\"\";width:14px;height:14px;background:currentColor;-webkit-mask:" + mask(I.expand) + ";mask:" + mask(I.expand) + "}" +
+      ".vfx{display:inline-flex!important;align-items:center;gap:6px;background:#fff1f2!important;color:#be123c!important;" +
+        "border:1px solid #fecdd3!important;border-radius:99px!important;padding:7px 14px!important}" +
+      ".vfx::before{content:\"\";width:14px;height:14px;background:currentColor;-webkit-mask:" + mask(I.close) + ";mask:" + mask(I.close) + "}" +
+      ".btn.ghost{background:#f5f3ff!important;color:#6d28d9!important;border:1.5px solid #ddd6fe!important}" +
+      ".opt.ok::after{content:\"\";float:right;width:17px;height:17px;background:#16a34a;-webkit-mask:" + mask(I.check) + ";mask:" + mask(I.check) + "}" +
+      ".opt.bad::after{content:\"\";float:right;width:17px;height:17px;background:#dc2626;-webkit-mask:" + mask(I.cross) + ";mask:" + mask(I.cross) + "}" +
+      ".card.subj[onclick*=\"goSem(1)\"],.card.subj[onclick*=\"homeS1()\"]{background:linear-gradient(135deg,#faf7ff,#f1ebff)!important;" +
+        "box-shadow:inset 0 0 0 1.5px #e2d9fb,0 2px 10px rgba(46,16,101,.07)!important;position:relative;padding-left:66px!important}" +
+      ".card.subj[onclick*=\"goSem(2)\"],.card.subj[onclick*=\"homeS2Locked()\"]{background:linear-gradient(135deg,#f8fafc,#eef2f7)!important;" +
+        "box-shadow:inset 0 0 0 1.5px #e2e8f0,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}" +
+      ".card.subj[onclick*=\"goSem(1)\"]::before,.card.subj[onclick*=\"homeS1()\"]::before," +
+      ".card.subj[onclick*=\"goSem(2)\"]::before,.card.subj[onclick*=\"homeS2Locked()\"]::before{content:\"\";position:absolute;left:16px;top:50%;" +
+        "transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#ede9fe}" +
+      ".card.subj[onclick*=\"goSem(2)\"]::before,.card.subj[onclick*=\"homeS2Locked()\"]::before{background:#e2e8f0}" +
+      ".card.subj[onclick*=\"goSem(1)\"]::after,.card.subj[onclick*=\"homeS1()\"]::after," +
+      ".card.subj[onclick*=\"goSem(2)\"]::after,.card.subj[onclick*=\"homeS2Locked()\"]::after{content:\"\";position:absolute;left:25px;top:50%;" +
+        "transform:translateY(-50%);width:20px;height:20px;background:#5b3fa8}" +
+      ".card.subj[onclick*=\"goSem(1)\"]::after,.card.subj[onclick*=\"homeS1()\"]::after{-webkit-mask:" + mask(I.stack) + ";mask:" + mask(I.stack) + "}" +
+      ".card.subj[onclick*=\"goSem(2)\"]::after,.card.subj[onclick*=\"homeS2Locked()\"]::after{background:#64748b;-webkit-mask:" + mask(I.lock) + ";mask:" + mask(I.lock) + "}";
+    var st = document.createElement("style");
+    st.id = "fac-look";
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+
+    /* The words stay; the glyph that used to stand in for an icon goes, because the
+       drawn icon now carries it. */
+    function strip(el, re) {
+      if (!el || el.dataset.lk) return;
+      el.dataset.lk = "1";
+      /* Only the leading text node changes: a button can hold a child span (the quiz verdict
+         carries the Arabic explanation) and rewriting textContent would throw it away. */
+      var n = el.firstChild;
+      if (n && n.nodeType === 3) {
+        var t = n.nodeValue.replace(re, "").replace(/^\s+/, "");
+        if (t) n.nodeValue = t;
+      }
+    }
+    function sweep() {
+      document.querySelectorAll(".tourbtn").forEach(function (b) { strip(b, /^\s*[؟?]\s*/); });
+      document.querySelectorAll(".vexp").forEach(function (b) { strip(b, /^\s*⤢\s*/); });
+      document.querySelectorAll(".vfx").forEach(function (b) { strip(b, /^\s*✕\s*/); });
+      document.querySelectorAll(".back").forEach(function (b) { strip(b, /^\s*←\s*/); });
+    }
+    sweep();
+    try {
+      new MutationObserver(function () { sweep(); }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  } catch (e) {}
+})();
+
+/* The subject cards are buttons too, so each subject gets its own ink, its own tint and its own
+   drawn mark, on top of the tab bar and the header. Shapes and words stay as they were. */
+(function () {
+  try {
+    if (document.getElementById("fac-look-subs")) return;
+    var css = ".card.subj[onclick*=\"goSubj('elec')\"]{background:linear-gradient(135deg,#fff,#f5f3ff)!important;box-shadow:inset 0 0 0 1.5px #ede9fe,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('elec')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#ede9fe}.card.subj[onclick*=\"goSubj('elec')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#6d28d9;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13.2%202.5%204.6%2013.4h5.6l-.9%208.1%208.6-10.9h-5.6z%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13.2%202.5%204.6%2013.4h5.6l-.9%208.1%208.6-10.9h-5.6z%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.card.subj[onclick*=\"goSubj('anat')\"]{background:linear-gradient(135deg,#fff,#ecfeff)!important;box-shadow:inset 0 0 0 1.5px #cffafe,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('anat')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#cffafe}.card.subj[onclick*=\"goSubj('anat')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#0e7490;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12%208v7M12%2015l-3%205M12%2015l3%205M7%2010.5h10%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225.5%22%20r%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12%208v7M12%2015l-3%205M12%2015l3%205M7%2010.5h10%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.card.subj[onclick*=\"goSubj('path')\"]{background:linear-gradient(135deg,#fff,#fff1f2)!important;box-shadow:inset 0 0 0 1.5px #ffe4e6,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('path')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#ffe4e6}.card.subj[onclick*=\"goSubj('path')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#be123c;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%204v3M12%2017v3M4%2012h3M17%2012h3%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%204v3M12%2017v3M4%2012h3M17%2012h3%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.card.subj[onclick*=\"goSubj('physio')\"]{background:linear-gradient(135deg,#fff,#fffbeb)!important;box-shadow:inset 0 0 0 1.5px #fef3c7,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('physio')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#fef3c7}.card.subj[onclick*=\"goSubj('physio')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#b45309;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2013h4l2-5%203%2010%202.5-6%201.5%203h5%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2013h4l2-5%203%2010%202.5-6%201.5%203h5%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.card.subj[onclick*=\"goSubj('physics')\"]{background:linear-gradient(135deg,#fff,#eff6ff)!important;box-shadow:inset 0 0 0 1.5px #dbeafe,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('physics')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#dbeafe}.card.subj[onclick*=\"goSubj('physics')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#1d4ed8;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%229%22%20ry%3D%224%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%229%22%20ry%3D%224%22%20transform%3D%22rotate%2860%2012%2012%29%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%229%22%20ry%3D%224%22%20transform%3D%22rotate%28120%2012%2012%29%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.2%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%229%22%20ry%3D%224%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%229%22%20ry%3D%224%22%20transform%3D%22rotate%2860%2012%2012%29%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%229%22%20ry%3D%224%22%20transform%3D%22rotate%28120%2012%2012%29%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.card.subj[onclick*=\"goSubj('fund')\"]{background:linear-gradient(135deg,#fff,#ecfdf5)!important;box-shadow:inset 0 0 0 1.5px #d1fae5,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('fund')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#d1fae5}.card.subj[onclick*=\"goSubj('fund')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#0f766e;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.2%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.2%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.card.subj[onclick*=\"goSubj('care')\"]{background:linear-gradient(135deg,#fff,#fdf4ff)!important;box-shadow:inset 0 0 0 1.5px #fae8ff,0 2px 10px rgba(46,16,101,.06)!important;position:relative;padding-left:66px!important}.card.subj[onclick*=\"goSubj('care')\"]::before{content:\"\";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:#fae8ff}.card.subj[onclick*=\"goSubj('care')\"]::after{content:\"\";position:absolute;left:25px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:#a21caf;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020s-7-4.4-7-9a4%204%200%200%201%207-2.6A4%204%200%200%201%2019%2011c0%204.6-7%209-7%209z%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020s-7-4.4-7-9a4%204%200%200%201%207-2.6A4%204%200%200%201%2019%2011c0%204.6-7%209-7%209z%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.opt{background:#faf8ff!important}.opt.ok{background:#f0fdf4!important}.opt.bad{background:#fef2f2!important}";
+    var st = document.createElement("style");
+    st.id = "fac-look-subs";
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+
+/* The quiz verdict and the recall buttons used emoji as their tick and cross. The words stay and the
+   mark is drawn here instead. */
+(function () {
+  try {
+    if (document.getElementById("fac-look-marks")) return;
+    var st = document.createElement("style");
+    st.id = "fac-look-marks";
+    st.textContent = ".fb.ok::before{content:\"\";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:#16a34a;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012.5%209.5%2018%2020%206.5%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012.5%209.5%2018%2020%206.5%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.fb.bad::before{content:\"\";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:#dc2626;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206%206%2018%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206%206%2018%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.fnav .yes::before{content:\"\";display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012.5%209.5%2018%2020%206.5%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012.5%209.5%2018%2020%206.5%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}.fnav .no::before{content:\"\";display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;background:currentColor;-webkit-mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206%206%2018%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat;mask:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206%206%2018%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}";
+    (document.head || document.documentElement).appendChild(st);
+    function strip(el, re) {
+      if (!el || el.dataset.lk2) return;
+      el.dataset.lk2 = "1";
+      var n = el.firstChild;
+      if (n && n.nodeType === 3) {
+        var t = n.nodeValue.replace(re, "").replace(/^\s+/, "");
+        if (t) n.nodeValue = t;
+      }
+    }
+    function sweep() {
+      document.querySelectorAll(".fb.ok").forEach(function (b) { strip(b, /^\s*✅\s*/); });
+      document.querySelectorAll(".fb.bad").forEach(function (b) { strip(b, /^\s*❌\s*/); });
+      document.querySelectorAll(".fnav .yes").forEach(function (b) { strip(b, /\s*✓\s*$/); });
+    }
+    sweep();
+    new MutationObserver(function () { sweep(); }).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+})();
+
+/* The quiz verdict under an answer used to print the bare "why" fragment, so a numeric answer showed
+   up as ".1895" - the full stop jumps to the front in a right-to-left line. The verdict now reads as
+   a sentence: the fragment stays when it is already Arabic prose, and a fragment with no Arabic in it
+   (a number, a symbol, a name) is wrapped in "الإجابة الصحيحة: ..." with the full stop at the end and
+   the value isolated so it can never be reordered. The reveal behaviour is untouched: all options
+   still show. */
+(function () {
+  try {
+    if (document.getElementById("fac-verdict")) return;
+    var st = document.createElement("style");
+    st.id = "fac-verdict";
+    st.textContent = ".fb .ar{unicode-bidi:isolate}";
+    (document.head || document.documentElement).appendChild(st);
+    function fix() {
+      document.querySelectorAll(".fb .ar").forEach(function (el) {
+        if (el.dataset.fxv) return;
+        var t = (el.textContent || "").trim();
+        if (!t) return;
+        el.dataset.fxv = "1";
+        var v = t.replace(/[.\s]+$/, "").trim();
+        if (!v) return;
+        var words = v.split(/\s+/).filter(Boolean);
+        /* Two words or fewer is a fragment, not a sentence - a number, a name, a symbol - so it
+           gets the sentence around it. Longer Arabic prose is left as the author wrote it. */
+        if (/[\u0600-\u06FF]/.test(v) && words.length > 2) {
+          if (!/[.!\u061F?\u060C:]$/.test(t)) el.textContent = t + ".";
+          return;
+        }
+        el.textContent = "\u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0627\u0644\u0635\u062D\u064A\u062D\u0629: " + "\u2066" + v + ".\u2069";
+      });
+    }
+    fix();
+    new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+})();
