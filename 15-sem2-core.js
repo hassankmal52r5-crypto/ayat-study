@@ -222,7 +222,7 @@ window.S1NOTES = window.S1NOTES || {};
      Every lecture listed here has its PICS entry cleared. Add a subject to this table when it is
      integrated, and only the lectures that were actually rebuilt. */
   var REBUILT = {
-    fund: [1, 2, 3, 4],
+    fund: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26],
     path: [1, 2, 3, 4, 5, 6],
     care: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
     physio: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
