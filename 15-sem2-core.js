@@ -498,3 +498,67 @@ try { if (typeof window.render === "function") window.render(); } catch (e) {}
     new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
 })();
+
+/* Semester 2 subjects get the same treatment as Semester 1: their own tint, their own rounded
+   tile and their own drawn mark, and the Semester 2 card on the home screen stops showing a
+   padlock once the semester is open. Colour and marks only; words, sizes and positions stay. */
+(function () {
+  try {
+    if (document.getElementById("fac-look-subs2")) return;
+    function u(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; }
+    function mk(svg) { return u(svg) + " center/contain no-repeat"; }
+    var S = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+    var E = '</svg>';
+    var STACK = S + '<path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 12.5 12 17l9-4.5M3 17 12 21.5 21 17"/>' + E;
+    var P = {
+      path2: S + '<circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.3"/><circle cx="12" cy="16.5" r="3"/>' + E,
+      instr: S + '<circle cx="12" cy="12" r="8"/><path d="M12 12l4.5-3"/><path d="M12 20v1.5M4 12H2.5M12 4V2.5"/>' + E,
+      tech:  S + '<rect x="3" y="7" width="18" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.2"/><path d="M8.5 7 10 4.5h4L15.5 7"/>' + E,
+      comm:  S + '<circle cx="9" cy="8.5" r="2.6"/><circle cx="16.5" cy="9.5" r="2"/><path d="M4 19c0-2.8 2.2-4.6 5-4.6s5 1.8 5 4.6"/><path d="M15 14.6c2.6 0 4.5 1.6 4.5 4.4"/>' + E,
+      phys2: S + '<circle cx="12" cy="12" r="2.6"/><circle cx="6.5" cy="7" r="1.6"/><circle cx="18" cy="8" r="1.6"/><circle cx="15" cy="18.5" r="1.6"/><path d="M8 8.2 10 10.5M16.6 9 13.9 10.9M13.7 15.6 12.7 14"/>' + E,
+      prot:  S + '<path d="M12 3l7.5 3v6.2c0 4.2-3.2 7.2-7.5 8.8-4.3-1.6-7.5-4.6-7.5-8.8V6z"/><path d="M9.2 12.2 11.3 14.3 15 10.2"/>' + E,
+      sect:  S + '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.4"/>' + E
+    };
+    var C = {
+      path2: ["#9d174d", "#fce7f3"],
+      instr: ["#0369a1", "#e0f2fe"],
+      tech:  ["#c2410c", "#ffedd5"],
+      comm:  ["#4d7c0f", "#ecfccb"],
+      phys2: ["#3730a3", "#e0e7ff"],
+      prot:  ["#b91c1c", "#fee2e2"],
+      sect:  ["#475569", "#f1f5f9"]
+    };
+    var css = "";
+    Object.keys(C).forEach(function (k) {
+      var ink = C[k][0], tint = C[k][1], sel = '.card.subj[onclick*="goSubj(\'' + k + '\')"]';
+      css += sel + "{background:linear-gradient(135deg,#fff," + tint + ")!important;" +
+               "box-shadow:inset 0 0 0 1.5px " + tint + ",0 2px 10px rgba(46,16,101,.06)!important;" +
+               "position:relative;padding-left:66px!important}" +
+             sel + '::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);' +
+               "width:38px;height:38px;border-radius:13px;background:" + tint + "}" +
+             sel + '::after{content:"";position:absolute;left:25px;top:50%;transform:translateY(-50%);' +
+               "width:20px;height:20px;background:" + ink + ";-webkit-mask:" + mk(P[k]) + ";mask:" + mk(P[k]) + "}";
+    });
+    var open = 'html.s2open .card.subj[onclick*="goSem(2)"]';
+    css += open + "{background:linear-gradient(135deg,#f8fafc,#eef2f7)!important;" +
+             "box-shadow:inset 0 0 0 1.5px #e2e8f0,0 2px 10px rgba(46,16,101,.06)!important;" +
+             "position:relative;padding-left:66px!important}" +
+           open + '::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);' +
+             "width:38px;height:38px;border-radius:13px;background:#e0e7ff}" +
+           open + '::after{content:"";position:absolute;left:25px;top:50%;transform:translateY(-50%);' +
+             "width:20px;height:20px;background:#3730a3;-webkit-mask:" + mk(STACK) + ";mask:" + mk(STACK) + "}";
+    var st = document.createElement("style");
+    st.id = "fac-look-subs2";
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+    function sync() {
+      try {
+        var F = window.__FAC;
+        var isOpen = !!(F && F.sem2Open && F.sem2Open());
+        document.documentElement.classList.toggle("s2open", isOpen);
+      } catch (e) {}
+    }
+    sync();
+    setInterval(sync, 600);
+  } catch (e) {}
+})();
