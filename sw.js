@@ -19,7 +19,7 @@
    - Cache lookups fall back to the same path with the query string ignored, so a file that was
      cached under one ?v= is still served when the page asks for another.
 */
-const BUILD = "2026-12-15T1130";
+const BUILD = "2026-12-16T0945";
 const CACHE = "ayatstudy-" + BUILD;
 const PREFIX = "ayatstudy-";
 
@@ -33,6 +33,8 @@ const CORE = [
   "icon-maskable-512.svg",
   "figs.js",
   "back.js",
+  "content-sync.js",
+  "content-config.json",
   "sem2-boot.js?v=1"
 ];
 
@@ -91,8 +93,8 @@ function bootList(loaderText) {
   }
   var v2 = (/var v = "([^"]+)"/.exec(loaderText) || [])[1] || BOOTV;
   var v1 = (/var s1v = "([^"]+)"/.exec(loaderText) || [])[1] || S1V;
-  var s2 = names(/var files = \[([\s\S]*?)\]/);
-  var s1 = names(/s1files = \[([\s\S]*?)\]/);
+  var s2 = names(/bundled2 = \[([\s\S]*?)\]/);
+  var s1 = names(/bundled1 = \[([\s\S]*?)\]/);
   if (!s2.length) s2 = BOOT_FILES;
   if (!s1.length) s1 = S1_FILES;
   for (var i = 0; i < s2.length; i++) urls.push(s2[i] + "?v=" + v2);
@@ -126,6 +128,18 @@ async function fill(cache) {
   } catch (e) {
     urls = urls.concat(bootList(""));
   }
+
+  /* the manifest is the authority on which content files exist and what they hash to, so the
+     cache holds the same URLs the loader will ask for */
+  try {
+    var man = await (await fetch("content-manifest.json?b=" + BUILD, { cache: "no-store" })).json();
+    if (man && man.files) {
+      for (var mi = 0; mi < man.files.length; mi++) {
+        var mf = man.files[mi];
+        if (mf && mf.f && mf.h) urls.push(mf.f + "?h=" + mf.h);
+      }
+    }
+  } catch (e) {}
 
   var seen = {}, list = [];
   for (var i = 0; i < urls.length; i++) {
@@ -226,6 +240,24 @@ self.addEventListener("fetch", function (e) {
         var shell = await lookup("./");
         return shell ? inj(shell, req) : Response.error();
       }
+    })());
+    return;
+  }
+
+  /* the manifest and the config are the app's two live facts: ask the network first, fall back to
+     the last good copy. Everything else stays cache first. */
+  if (/\/content-(manifest|config)\.json$/.test(url.pathname)) {
+    e.respondWith((async function () {
+      try {
+        var fresh = await fetch(req.url, { cache: "no-store" });
+        if (fresh && fresh.ok) {
+          var c = await caches.open(CACHE);
+          c.put(req, fresh.clone()).catch(function () {});
+          return fresh;
+        }
+      } catch (err) {}
+      var last = await lookup(req);
+      return last || Response.error();
     })());
     return;
   }

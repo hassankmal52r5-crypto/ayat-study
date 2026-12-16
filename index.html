@@ -3,11 +3,11 @@
 <head>
 <script src="back.js" defer></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ayat Study - Semester 1</title>
+<title>Faculty of Radiology Level 2</title>
 <meta name="theme-color" content="#7c3aed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ayat Study">
+<meta name="apple-mobile-web-app-title" content="Faculty of Radiology Level 2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.svg">
 <link rel="icon" href="icon-192.svg" type="image/svg+xml">
@@ -224,8 +224,8 @@ function subjProgress(subj){
  if(!ls.length)return 0;
  return Math.round(ls.reduce((a,l)=>a+lecProgress(l),0)/ls.length);
 }
-function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>Ayat Study · آيات ستدي</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · offline</p>`; }
-function headerSubj(sid){ const d=DATA[sid]; const subj=sid.replace(/\d+$/,''); hdr.innerHTML=`<button class="back" onclick="goSubj('${subj}')">&#8592; Lectures</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${d.lec}</p>`; }
+function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>Faculty of Radiology Level 2</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · offline</p>`; }
+function headerSubj(sid){ const d=DATA[sid]; const subj=sid.replace(/\d+$/,''); const nsec=(d.sections||[]).length, nsl=Number(d.slides)>0?Number(d.slides):nsec; hdr.innerHTML=`<button class="back" onclick="goSubj('${subj}')">&#8592; Lectures</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${d.lec}<span dir="rtl" style="background:#fff;color:#5b3fa8;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap">${nsl} سلايد · ${nsec} سكشن</span></p>`; }
 
 function goHome(){cur=null;render()}
 window.goHome=goHome;
@@ -289,6 +289,18 @@ function figHtml(fid){
  return "";
 }
 
+/* A figure is its own card: a drawn figure (SVG the app carries), a photograph cropped from the
+   lecture's own slide image, or a legacy figure id. Never a full-slide screenshot. */
+function figCard(f){
+ if(!f)return "";
+ if(typeof f==="string"){const inner=figHtml(f);return inner?`<div class="card figcard">${inner}</div>`:""}
+ const cap=f.cap||"";
+ if(f.svg)return `<div class="card figcard"><div class="svgfig">${f.svg}</div><div class="figcap">${cap}</div></div>`;
+ if(f.img)return `<div class="card figcard"><div class="pic" onclick="openPic('${f.img}')"><button class="vexp" type="button">⤢ تكبير</button><img alt="${(cap||"").replace(/"/g,"")}" data-f="${f.img}"><div class="figcap">${cap}</div></div></div>`;
+ return "";
+}
+window.figCard=figCard;
+
 function toggleLang(btn,secid){
  S.lang[secid]=!S.lang[secid];save();
  const card=btn.closest(".sec");
@@ -322,14 +334,14 @@ function learn(sid){
  const d=DATA[sid], s=st(sid);
  let h="";let secIdx=0;
  for(const sec of d.sections){
-  const arOn=!!S.lang[sec.id];
+  const arOn=S.lang[sec.id]!==false;
   h+=`<div class="card sec ${arOn?'show-ar':''}" data-sec="${sec.id}">
    <div class="sechead"><h3>${sec.title_en}</h3><button class="langbtn ${arOn?'on':''}" role="switch" aria-checked="${arOn?'true':'false'}" aria-label="Arabic translation" onclick="toggleLang(this,'${sec.id}')"><span class="knob">${arOn?'ع':'EN'}</span></button></div>
    <div class="sec-ar-title">${sec.title_ar||""}</div>`;
   sec.blocks.forEach((b,i)=>{
    h+=`<div class="blk" data-bid="${sec.id}-${i}">${b.en}<div class="arb">${b.ar}</div></div>`;
   });
-  for(const f of sec.figs||[])h+=figHtml(f);
+  for(const f of sec.figs||[])h+=figCard(f);
   h+=picsFor(sid,secIdx++);
   if(sec.terms&&sec.terms.length){
    h+=`<div class="chips">`+sec.terms.map(t=>`<button class="chip" onclick="toggleTerm(this)">${t[0]}</button><div class="termdef" style="display:none">${t[1]}<span class="ar">${t[2]||""}</span></div>`).join("")+`</div>`;
@@ -349,7 +361,7 @@ function quiz(sid){
   const p=pct(qscore,Q.length);
   if(p>s.quizBest)s.quizBest=p;
   s.quizAtt++;save();
-  const msg=p>=90?"جامد جداً يا آيات 🔥":p>=70?"كويس، راجعي الغلطات 👌":"محتاجة مراجعة تانية، بس هتظبط 💪";
+  const msg=p>=90?"جامد جداً 🔥":p>=70?"كويس، راجعي الغلطات 👌":"محتاجة مراجعة تانية، بس هتظبط 💪";
   let h=`<div class="card center"><div class="score-big">${qscore}/${Q.length}</div>
    <p><b>${p}%</b> · ${msg}</p>
    <p class="small">Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p>
@@ -910,7 +922,7 @@ window.planDel=planDel;
 
 /* ---------- guided tour ---------- */
 const TOUR=[
- {go:null,sel:null,text:"أهلاً بيكي في Ayat Study! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
+ {go:null,sel:null,text:"أهلاً بيك في Faculty of Radiology Level 2! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح وكويز وتسميع ونوتس. دوسي على المادة تفتح قائمة المحاضرات."},
  {go:"subj:elec",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوسي على المحاضرة تفتحها."},
  {go:["elec1","learn"],sel:".tabs",text:"التبويبات جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة قبل الكويز، Quiz للاختبار، Recall للتسميع، Progress لمتابعة مستواك."},
@@ -925,7 +937,7 @@ const TOUR=[
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد السبعة (حوالي 14 محاضرة في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدري تضيفي وتمسحي وتعلّمي الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتحي) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّميها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
  {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّري عدد محاضرات اليوم ده وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمتي عليها «تم» الأسبوع ده، وتقدري تعدّليها بإيدك."},
- {go:"home",sel:null,text:"خلصت الجولة! تقدري تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا آيات 💪"},
+ {go:"home",sel:null,text:"خلصت الجولة! تقدري تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة 💪"},
 ];
 let tourI=0;
 function tourStart(){tourI=0;showTourStep()}
@@ -993,5 +1005,6 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.service
 </body>
 </html>
 
+<script src="content-sync.js"></script>
 <script src="sem2-boot.js?v=1"></script>
 <script>(function(){var s=document.createElement("script");s.src="sem2-boot.js?v="+Date.now();document.body.appendChild(s);})();</script>

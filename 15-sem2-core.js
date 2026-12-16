@@ -27,12 +27,29 @@
   function defOf(subj) { return S2.subjects[subj] || SUBJECTS[subj]; }
   function lecsOf(subj) { return S2.subjects[subj] ? built2(subj) : builtLecs(subj); }
 
+  /* Semester 2 lock: content-config.json in the repo carries sem2.open. content-sync.js reads it
+     network-first on every open and keeps the last good answer on the device, so flipping the flag
+     in the repo opens or closes Semester 2 on the next open with no new APK. With no config at all
+     the bundled copy decides, which ships closed. */
+  function facCfg() { return window.__FAC || null; }
+  function s2Open() {
+    var F = facCfg();
+    if (F && typeof F.sem2Open === "function") return F.sem2Open();
+    return true;
+  }
+  function s2Msg() {
+    var F = facCfg();
+    if (F && typeof F.sem2Message === "function") return F.sem2Message();
+    return "";
+  }
+  window.__facSem2Open = s2Open;
+
   window.semSubs = semSubs;
   window.semCount = semCount;
   window.goSem = function (n) { cur = "sem" + n; render(); window.scrollTo(0, 0); };
 
   window.headerHome = function () {
-    hdr.innerHTML = '<div class="hrow"><h1>Ayat Study · آيات ستدي</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · Semester 2 · offline</p>';
+    hdr.innerHTML = '<div class="hrow"><h1>Faculty of Radiology Level 2</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · Semester 2 · offline</p>';
   };
 
   window.home = function () {
@@ -40,8 +57,10 @@
     var h = "";
     [1, 2].forEach(function (n) {
       var subs = semSubs(n), nl = semCount(n);
+      var locked = n === 2 && !s2Open();
       h += '<button class="card subj" onclick="goSem(' + n + ')">' +
-        '<h2>Semester ' + n + '</h2><div class="lec">' + subs.length + ' subjects · ' + nl + ' lectures in the app</div>' +
+        '<h2>Semester ' + n + (locked ? ' 🔒' : '') + '</h2>' +
+        '<div class="lec">' + (locked ? 'مقفول مؤقتاً · locked' : subs.length + ' subjects · ' + nl + ' lectures in the app') + '</div>' +
         '</button>';
     });
     h += '<div class="footer-note">اختاري السمستر الأول، وبعدها المادة.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
@@ -49,6 +68,17 @@
   };
 
   window.semView = function (n) {
+    if (n === 2 && !s2Open()) {
+      var msg = s2Msg();
+      hdr.innerHTML = '<button class="back" onclick="goHome()">&#8592; Semesters</button>' +
+        '<div class="hrow"><h1>Semester 2</h1></div><p>locked</p>';
+      app.innerHTML = '<div class="card" style="text-align:center;padding:26px 18px">' +
+        '<div style="font-size:40px;line-height:1">🔒</div>' +
+        '<h2 style="margin:12px 0 8px">Semester 2</h2>' +
+        '<div dir="rtl" style="font-size:15.5px;line-height:1.8;color:#4c1d95">' + (msg || 'الترم التاني مقفول مؤقتاً.') + '</div>' +
+        '</div>';
+      return;
+    }
     var subs = semSubs(n);
     hdr.innerHTML = '<button class="back" onclick="goHome()">&#8592; Semesters</button><div class="hrow"><h1>Semester ' + n + '</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>' + subs.length + ' subjects · offline</p>';
     var h = "";
@@ -170,7 +200,7 @@ window.S1NOTES = window.S1NOTES || {};
     function nextChunk() {
       if (ci >= chunks.length) { LOADED[subj] = 1; applySubject(subj); done(subj); return; }
       var s = document.createElement("script");
-      s.src = chunks[ci] + "?v=" + (window.S1V || "1");
+      s.src = (window.__FAC && window.__FAC.url) ? window.__FAC.url(chunks[ci]) : chunks[ci] + "?v=" + (window.S1V || "1");
       ci++;
       s.onload = function () { nextChunk(); };
       s.onerror = function () { nextChunk(); };
