@@ -224,7 +224,8 @@ window.S1NOTES = window.S1NOTES || {};
   var REBUILT = {
     fund: [1, 2, 3, 4],
     path: [1, 2, 3, 4, 5, 6],
-    care: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    care: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+    physio: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   };
   function clearRebuiltPics() {
     try {
