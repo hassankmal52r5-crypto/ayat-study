@@ -264,11 +264,29 @@ window.S1NOTES = window.S1NOTES || {};
     delete WAIT[subj]; delete TRYING[subj];
     q.forEach(function (f) { try { f(); } catch (e) {} });
   }
+  /* Only ask for files the app actually has. The four fixed names below are the
+     old shape; a subject now carries any number of parts (s1-physics-01.js ...
+     s1-physics-17.js, s1-anat.js and s1-anat-b.js). The manifest knows which
+     files exist, so build the list from it and never request a missing one. */
+  function chunkList(subj) {
+    var base = ["s1-" + subj + ".js", "s1-" + subj + "-b.js", "s1-" + subj + "-c.js", "s1-" + subj + "-d.js"];
+    var F = window.__FAC, m = F && F.manifest;
+    if (m && m.files && m.files.length) {
+      var re = new RegExp("^s1-" + subj + "(-b|-c|-d|-\\d+)?\\.js$");
+      var out = [];
+      for (var i = 0; i < m.files.length; i++) { if (re.test(m.files[i].f)) out.push(m.files[i].f); }
+      if (out.length) {
+        out.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+        return out;
+      }
+    }
+    return base;
+  }
   function loadSubject(subj, cb) {
     if (LOADED[subj]) return cb();
     if (TRYING[subj]) { WAIT[subj].push(cb); return; }
     TRYING[subj] = 1; WAIT[subj] = [cb];
-    var chunks = ["s1-" + subj + ".js", "s1-" + subj + "-b.js", "s1-" + subj + "-c.js", "s1-" + subj + "-d.js"];
+    var chunks = chunkList(subj);
     var ci = 0;
     function nextChunk() {
       if (ci >= chunks.length) { LOADED[subj] = 1; applySubject(subj); done(subj); return; }
