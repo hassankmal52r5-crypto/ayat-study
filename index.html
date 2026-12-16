@@ -246,12 +246,6 @@ function home(){
     <h2>${d.name}</h2><div class="lec">${nB===nT?nT+" lectures":nB+" of "+nT+" lectures in the app"}</div>
   </button>`;
  }
- const pl=planStats();
- h+=`<button class="card subj" onclick="goPlan()">
-   <h2>Study plan - جدول المذاكرة</h2><div class="lec">${pl.state==="before"?"Plan starts Sat "+fmtD(pl.start):(pl.state==="after"?"Plan finished · ":"")+(pl.state==="in"||pl.state==="after"?(pl.today>0?pl.today+(pl.today===1?" session today":" sessions today"):'No sessions today')+" · week "+pl.week+" of "+PLAN_WEEKS:"")}</div>
-   <div class="bar"><div style="width:${pl.pct}%"></div></div>
-   <div class="pct">${pl.done}/${pl.total} sessions done (${pl.pct}%)</div>
- </button>`;
  h+=`<div class="footer-note">Content from your lecture slides only. Built from Semester 1 lectures.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>`;
  app.innerHTML=h;
 }
@@ -934,7 +928,7 @@ window.planDel=planDel;
 /* ---------- guided tour ---------- */
 const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Faculty of Radiology Level 2! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
- {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح وكويز وتسميع ونوتس. دوس/ي على المادة تفتح قائمة المحاضرات."},
+ {go:"home",sel:".card",text:"اختار/ي السمستر الأول، وبعدها المادة: كل بطاقة سيمستر فيها المواد، وكل مادة فيها محاضرات كاملة - شرح وكويز وتسميع ونوتس."},
  {go:"subj:elec",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس/ي على المحاضرة تفتحها."},
  {go:["elec1","learn"],sel:".tabs",text:"التبويبات جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة قبل الكويز، Quiz للاختبار، Recall للتسميع، Progress لمتابعة مستواك."},
  {go:["elec1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّك/ي المفتاح لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، ولو رجّعت المفتاح على EN يرجع إنجليزي بس."},
