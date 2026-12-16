@@ -216,6 +216,32 @@ window.S1NOTES = window.S1NOTES || {};
      dropped, so the badge said 78 slides. The lecture is 52. The other five Pathology 1 counts match
      their sources, so only this one is corrected. */
   try { if (typeof DATA !== "undefined" && DATA.path3) DATA.path3.slides = 52; } catch (e) {}
+  /* Lectures rebuilt in the new shape carry their own figures inside their cards. index.html still
+     carries the old per-position picture list (PICS) and picsFor() injects it by section index, so in
+     a rebuilt lecture it puts the wrong picture under a card or repeats one that is already there.
+     Every lecture listed here has its PICS entry cleared. Add a subject to this table when it is
+     integrated, and only the lectures that were actually rebuilt. */
+  var REBUILT = {
+    fund: [1, 2, 3, 4],
+    path: [1, 2, 3, 4, 5, 6],
+    care: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  };
+  function clearRebuiltPics() {
+    try {
+      if (typeof PICS === "undefined" || !PICS) return false;
+      Object.keys(REBUILT).forEach(function (sub) {
+        REBUILT[sub].forEach(function (n) {
+          var k = sub + n;
+          if (PICS[k]) PICS[k] = [];
+        });
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  if (!clearRebuiltPics()) {
+    try { document.addEventListener("DOMContentLoaded", clearRebuiltPics); } catch (e) {}
+    setTimeout(clearRebuiltPics, 600);
+  }
   function applySubject(subj) {
     ensureFund18();
     for (var lid in S1NOTES) {
