@@ -11,6 +11,9 @@
       "max-width:100%;overflow-wrap:anywhere}" +
       ".figcaprow{display:flex;align-items:center;gap:10px;margin:8px 2px 0}" +
       ".figcaprow .figcap{flex:1;margin:0;text-align:left}" +
+      "#hdr{padding-top:calc(14px + env(safe-area-inset-top,0px))!important}" +
+      "#hdr .hrow h1{font-size:19px!important;line-height:1.15!important;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 84px)}" +
+      "@media (max-width:389px){#hdr .hrow h1{font-size:17px!important}}" +
       "#tourcard{position:fixed;left:10px;right:10px;bottom:14px;top:auto!important;max-height:46vh;overflow:auto}" +
       ".figzoom{position:static;flex:none;width:34px;height:34px;display:flex;align-items:center;" +
       "justify-content:center;border:0;border-radius:99px;background:#ede9fe;color:#5b3fa8;cursor:pointer}";
@@ -92,6 +95,8 @@
     hdr.innerHTML = '<div class="hrow"><h1>Faculty of Radiology Level 2</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · Semester 2 · offline</p>';
   };
 
+  var LOCK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4c1d95" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px;margin-left:4px"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
+  var BIGLOCK = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#5b3fa8" stroke-width="1.9" stroke-linecap="round" style="display:block;margin:0 auto"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
   window.home = function () {
     headerHome();
     var h = "";
@@ -99,11 +104,10 @@
       var subs = semSubs(n), nl = semCount(n);
       var locked = n === 2 && !s2Open();
       h += '<button class="card subj" onclick="goSem(' + n + ')">' +
-        '<h2>Semester ' + n + (locked ? ' 🔒' : '') + '</h2>' +
+        '<h2>Semester ' + n + (locked ? LOCK : '') + '</h2>' +
         '<div class="lec">' + (locked ? 'مقفول مؤقتاً · locked' : subs.length + ' subjects · ' + nl + ' lectures in the app') + '</div>' +
         '</button>';
     });
-    h += '<div class="footer-note">اختار/ي السمستر الأول، وبعدها المادة · Tap any English word for its Arabic translation · Progress is saved on this device.</div>';
     app.innerHTML = h;
   };
 
@@ -113,7 +117,7 @@
       hdr.innerHTML = '<button class="back" onclick="goHome()">&#8592; Semesters</button>' +
         '<div class="hrow"><h1>Semester 2</h1></div><p>locked</p>';
       app.innerHTML = '<div class="card" style="text-align:center;padding:26px 18px">' +
-        '<div style="font-size:40px;line-height:1">🔒</div>' +
+        BIGLOCK +
         '<h2 style="margin:12px 0 8px">Semester 2</h2>' +
         '<div dir="rtl" style="font-size:15.5px;line-height:1.8;color:#4c1d95">' + (msg || 'الترم التاني مقفول مؤقتاً.') + '</div>' +
         '</div>';
