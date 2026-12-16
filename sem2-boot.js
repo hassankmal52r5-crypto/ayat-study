@@ -159,7 +159,7 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     anat: ["s1-anat.js", "s1-anat-b.js"],
     path: ["s1-path.js"],
     physio: ["s1-physio.js", "s1-physio-b.js"],
-    physics: ["s1-physics.js", "s1-physics-b.js", "s1-physics-c.js"],
+    physics: ["s1-physics-01.js", "s1-physics-02.js", "s1-physics-03.js", "s1-physics-04.js", "s1-physics-05.js", "s1-physics-06.js", "s1-physics-07.js", "s1-physics-08.js", "s1-physics-09.js", "s1-physics-10.js", "s1-physics-11.js", "s1-physics-12.js", "s1-physics-13.js", "s1-physics-14.js", "s1-physics-15.js", "s1-physics-16.js", "s1-physics-17.js"],
     care: ["s1-care.js", "s1-care-b.js"]
   };
   var subjState = {};
