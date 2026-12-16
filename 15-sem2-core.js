@@ -1,3 +1,18 @@
+/* The footer is one block, never a stack of lines that can land on top of each other. This lives
+   here rather than in index.html so it reaches the app through the content update path instead of
+   needing a new APK. */
+(function () {
+  try {
+    if (document.getElementById("fac-footer-fix")) return;
+    var st = document.createElement("style");
+    st.id = "fac-footer-fix";
+    st.textContent = ".footer-note{display:block;position:static;clear:both;text-align:center;" +
+      "font-size:11.5px;color:var(--muted);margin:22px auto 12px;padding:0 6px;line-height:1.65;" +
+      "max-width:100%;overflow-wrap:anywhere}";
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+
 /* Semester 2 overlay: adds a semester picker and Semester 2 subjects.
    Semester 1 code, data and the study plan are left untouched. */
 (function () {
@@ -63,7 +78,7 @@
         '<div class="lec">' + (locked ? 'مقفول مؤقتاً · locked' : subs.length + ' subjects · ' + nl + ' lectures in the app') + '</div>' +
         '</button>';
     });
-    h += '<div class="footer-note">اختاري السمستر الأول، وبعدها المادة.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
+    h += '<div class="footer-note">اختاري/ي السمستر الأول، وبعدها المادة · Tap any English word for its Arabic translation · Progress is saved on this device.</div>';
     app.innerHTML = h;
   };
 
@@ -88,17 +103,8 @@
         '<h2>' + d.name + '</h2><div class="lec">' + (nB === nT ? nT + ' lectures' : nB + ' of ' + nT + ' lectures in the app') + '</div>' +
         '</button>';
     });
-    if (n === 1) {
-      var pl = planStats();
-      h += '<button class="card subj" onclick="goPlan()">' +
-        '<h2>Study plan - جدول المذاكرة</h2><div class="lec">' +
-        (pl.state === "before" ? "Plan starts Sat " + fmtD(pl.start) : (pl.state === "after" ? "Plan finished · " : "") + (pl.state === "in" || pl.state === "after" ? (pl.today > 0 ? pl.today + (pl.today === 1 ? " session today" : " sessions today") : "No sessions today") + " · week " + pl.week + " of " + PLAN_WEEKS : "")) +
-        '</div><div class="bar"><div style="width:' + pl.pct + '%"></div></div>' +
-        '<div class="pct">' + pl.done + '/' + pl.total + ' sessions done (' + pl.pct + '%)</div></button>';
-      h += '<div class="footer-note">Content from your lecture slides only. Built from Semester 1 lectures.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
-    } else {
-      h += '<div class="footer-note">Content from your lecture slides only. Built from the Semester 2 folder.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>';
-    }
+    /* No study plan card: the plan belongs to the other app. */
+    h += '<div class="footer-note">Content from your lecture slides only · Tap any English word for its Arabic translation · Progress is saved on this device.</div>';
     app.innerHTML = h;
   };
 
@@ -110,10 +116,14 @@
     (d.titles || []).forEach(function (t, i) {
       var lid = subj + (i + 1), built = !!DATA[lid];
       if (built) {
-        var dd = DATA[lid];
+        /* every count here is optional: a lecture that carries no quiz, no recall or no sections
+           still gets its card. Before this, one such lecture threw inside the loop and the whole
+           subject screen failed to paint, which is why Fundamentals of Radiography looked dead. */
+        var dd = DATA[lid] || {};
+        var nq = (dd.quiz || []).length, nr = (dd.recall || []).length, ns = (dd.sections || []).length;
         h += '<button class="card subj" onclick="goLec(\'' + lid + '\')">' +
           '<h2>Lecture ' + (i + 1) + '</h2><div class="lec">' + t + '</div>' +
-          '<div class="pct">' + (dd.slides ? dd.slides + " slides · " : "") + dd.quiz.length + ' quiz Qs · ' + dd.recall.length + ' recall Qs</div>' +
+          '<div class="pct">' + (dd.slides ? dd.slides + " slides · " : "") + (ns ? ns + ' sections · ' : '') + nq + ' quiz Qs · ' + nr + ' recall Qs</div>' +
           '</button>';
       } else {
         h += '<div class="card subj" style="opacity:.55;cursor:default">' +
@@ -126,7 +136,7 @@
 
   var R = window.render;
   window.render = function () {
-    if (!cur) { home(); return; }
+    if (!cur || cur === "plan") { home(); return; }
     if (cur === "sem1" || cur === "sem2") { semView(+cur.slice(3)); return; }
     return R.apply(this, arguments);
   };
@@ -166,7 +176,7 @@ window.S1NOTES = window.S1NOTES || {};
       var title = "Contrast studies and contrast media";
       if (!DATA.fund18) {
         DATA.fund18 = {slides: 30, name: "Fundamentals of Radiography", short: "Fund",
-          lec: "Lecture 18 - " + title, sections: []};
+          lec: "Lecture 18 - " + title, sections: [], quiz: [], recall: []};
       }
       var t = SUBJECTS.fund.titles;
       if (t && t.indexOf(title) < 0) t.splice(17, 0, title);
