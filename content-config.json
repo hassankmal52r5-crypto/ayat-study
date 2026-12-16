@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-16T10:00:00+02:00",
+  "updated": "2026-12-16T20:07:48+02:00",
   "sem2": {
-    "open": false,
+    "open": true,
     "title": "Semester 2",
     "message_ar": "الترم التاني مقفول مؤقتاً - هيفتح قريب إن شاء الله.",
     "message_en": ""
