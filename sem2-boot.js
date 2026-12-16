@@ -139,6 +139,7 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     var g = window.goLec;
     if (typeof g !== "function" || g.__s2wrapped) return;
     function w(lid) {
+      try { loadSubj(subjOf(lid), null); } catch (e) {}
       syncS2();
       syncS1();
       try {
@@ -152,14 +153,67 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     window.goLec = w;
   }
 
+  var S1BYSUBJ = {
+    fund: ["s1-fund.js", "s1-fund-b.js"],
+    elec: ["s1-elec.js"],
+    anat: ["s1-anat.js", "s1-anat-b.js"],
+    path: ["s1-path.js"],
+    physio: ["s1-physio.js", "s1-physio-b.js"],
+    physics: ["s1-physics.js", "s1-physics-b.js", "s1-physics-c.js"],
+    care: ["s1-care.js", "s1-care-b.js"]
+  };
+  var subjState = {};
+  function subjOf(lid) { return String(lid || "").replace(/[0-9]+$/, ""); }
+  function loadSubj(sub, cb) {
+    if (!sub || !S1BYSUBJ[sub]) { if (cb) cb(); return; }
+    if (subjState[sub] === "done") { if (cb) cb(); return; }
+    if (subjState[sub] === "loading") { setTimeout(function () { loadSubj(sub, cb); }, 60); return; }
+    subjState[sub] = "loading";
+    var list = S1BYSUBJ[sub].slice(), k = 0;
+    function one() {
+      if (k >= list.length) {
+        subjState[sub] = "done";
+        try { syncS1(); } catch (e) {}
+        try { if (typeof window.render === "function") window.render(); } catch (e) {}
+        if (cb) cb();
+        return;
+      }
+      var f = list[k++];
+      if (window.__ayatLoaded[f]) { one(); return; }
+      window.__ayatLoaded[f] = 1;
+      var sc = document.createElement("script");
+      sc.src = urlOf(f, s1v);
+      sc.onload = function () { one(); };
+      sc.onerror = function () { one(); };
+      document.head.appendChild(sc);
+    }
+    one();
+  }
+  window.__loadSubj = loadSubj;
+
+  function loadFigs() {
+    if (window.__figsAsked) return;
+    window.__figsAsked = 1;
+    var sc = document.createElement("script");
+    sc.src = "figs.js?v=" + v;
+    sc.defer = true;
+    sc.onload = function () { try { if (typeof window.render === "function") window.render(); } catch (e) {} };
+    document.head.appendChild(sc);
+  }
+
   function run() {
-    var files = merge(bundled2, isSem2);
-    var s1files = merge(bundled1, isSem1);
+    var open2 = false;
+    try { var F0 = fac(); open2 = !!(F0 && F0.sem2Open && F0.sem2Open()); } catch (e) { open2 = false; }
+    var files = merge(bundled2, isSem2).filter(function (f) {
+      return f.indexOf("15-sem2-core.js") >= 0 || open2;
+    });
+    var s1files = [];
     var i = 0, j = 0, waiting = 0, s1waiting = 0;
 
     function finish() {
       if (waiting > 0) return;
       window.__ayatBootDone = 1;
+      loadFigs();
       syncS2();
       wrapGoLec();
       try { if (typeof window.render === "function") window.render(); } catch (e) {}
@@ -211,7 +265,7 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     if (started) return;
     started = 1;
     run();
-    try { if (F && F.warm) setTimeout(function () { F.warm(); }, 1500); } catch (e) {}
+    try { if (F && F.warm) setTimeout(function () { /* warming every file made the first open heavy; content loads per subject now */ }, 1500); } catch (e) {}
   }
   if (F && F.ready && F.ready.then) {
     F.ready.then(go, go);

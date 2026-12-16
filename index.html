@@ -945,9 +945,6 @@ const TOUR=[
  {go:["elec1","recall"],sel:".card",text:"التسميع: جاوب/ي من دماغك الأول، وبعدين اعرض/ي الإجابة النموذجية وقارن/ي وقيّم/ي نفسك."},
  {go:["anat1","learn"],sel:".pic",text:"صور من سلايدات المحاضرة: في أغلب المحاضرات فيه صورتين من السلايدات نفسها (أشعة، رسومات، جداول) وسط السكاشن. اضغط/ي على الصورة تفتح بالحجم الكبير، والتكبير بزرار + و −. الصور محفوظة أوفلاين."},
  {go:["elec1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال اتخلص في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك ده بس."},
- {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد السبعة (حوالي 14 محاضرة في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر/ي تضيف/ي وتمسح/ي وتعلّم/ي الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح/ي) يوديك عليها على طول."},
- {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّم/ي عليها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
- {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر/ي عدد محاضرات اليوم ده واختار/ي أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي عليها «تم» الأسبوع ده، وتقدر/ي تعدّلها بإيدك."},
  {go:"home",sel:null,text:"الجولة خلصت! تقدر/ي تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة 💪"},
 ];
 let tourI=0;
@@ -1012,10 +1009,10 @@ if(!S.tourDone){setTimeout(tourStart,700)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!planEdit&&(cur==="plan"||!cur))render()});
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
-<script src="figs.js" defer></script>
+<!-- figs.js is loaded after the first screen paints (see sem2-boot.js) -->
 </body>
 </html>
 
 <script src="content-sync.js"></script>
-<script src="sem2-boot.js?v=1"></script>
-<script>(function(){var s=document.createElement("script");s.src="sem2-boot.js?v="+Date.now();document.body.appendChild(s);})();</script>
+<script src="sem2-boot.js?v=2"></script>
+

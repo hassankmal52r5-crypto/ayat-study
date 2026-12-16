@@ -38,7 +38,9 @@
 /* Semester 2 overlay: adds a semester picker and Semester 2 subjects.
    Semester 1 code, data and the study plan are left untouched. */
 (function () {
-  if (!window.SEM2) return;
+  /* The picker must exist even when no Semester 2 lecture is loaded (the lock is shut and those
+     files are no longer fetched at boot). An empty skeleton is enough for the locked card. */
+  window.SEM2 = window.SEM2 || { data: {}, subjects: {} };
   var S2 = window.SEM2;
 
   /* lecture content goes into DATA so the existing lecture pages work */
