@@ -19,7 +19,7 @@
    - Cache lookups fall back to the same path with the query string ignored, so a file that was
      cached under one ?v= is still served when the page asks for another.
 */
-const BUILD = "2026-12-16T0945";
+const BUILD = "2026-12-16T1907";
 const CACHE = "ayatstudy-" + BUILD;
 const PREFIX = "ayatstudy-";
 
@@ -45,16 +45,25 @@ const BOOT_FILES = [
   "16-sem2-path2-1.js", "17-sem2-path2-2.js", "sem2-path2-3.js", "sem2-path2-4.js",
   "sem2-instr-1.js", "sem2-instr-2.js", "sem2-tech-1.js", "sem2-tech-2.js", "sem2-tech-3.js",
   "sem2-tech-4.js", "sem2-tech-4b.js", "sem2-comm-1.js", "sem2-comm-2.js", "sem2-comm-3.js",
-  "sem2-phys-1.js", "sem2-phys-2.js", "sem2-phys-3.js", "sem2-phys-4.js", "sem2-phys-5.js",
-  "sem2-phys-6.js", "sem2-phys-7.js", "sem2-phys-8.js", "sem2-phys-9.js", "sem2-phys-10.js",
-  "sem2-phys-11.js", "sem2-phys-12.js", "sem2-phys-13.js",
+  "sem2-phys-01.js",
+  "sem2-phys-02.js",
+  "sem2-phys-03.js",
+  "sem2-phys-04.js",
+  "sem2-phys-05.js",
+  "sem2-phys-06.js",
+  "sem2-phys-07.js",
+  "sem2-phys-08.js",
+  "sem2-phys-09.js",
+  "sem2-phys-10.js",
+  "sem2-phys-11.js",
+  "sem2-phys-12.js",
   "sem2-prot-1.js", "sem2-prot-2.js", "sem2-prot-3.js", "sem2-prot-4.js", "sem2-prot-5.js",
   "sem2-prot-6.js", "sem2-sect-1.js", "sem2-sect-2.js", "sem2-sect-3.js", "sem2-sect-4.js",
   "sem2-sect-5.js", "15-sem2-core.js"
 ];
 const S1_FILES = [
   "s1-fund.js", "s1-fund-b.js", "s1-elec.js", "s1-anat.js", "s1-anat-b.js", "s1-path.js",
-  "s1-physio.js", "s1-physio-b.js", "s1-physics.js", "s1-physics-b.js", "s1-physics-c.js",
+  "s1-physio.js", "s1-physio-b.js",
   "s1-care.js", "s1-care-b.js"
 ];
 

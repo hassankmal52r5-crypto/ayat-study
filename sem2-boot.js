@@ -61,9 +61,6 @@ window.__ayatBoot = (window.__ayatBoot || 0) + 1;
     "s1-path.js",
     "s1-physio.js",
     "s1-physio-b.js",
-    "s1-physics.js",
-    "s1-physics-b.js",
-    "s1-physics-c.js",
     "s1-care.js",
     "s1-care-b.js"
   ];
