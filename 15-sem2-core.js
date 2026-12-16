@@ -212,6 +212,10 @@ window.S1NOTES = window.S1NOTES || {};
     } catch (e) {}
   }
   ensureFund18();
+  /* Pathology 1 lecture 3 used to count a 26-slide review deck that repeated the lecture and is now
+     dropped, so the badge said 78 slides. The lecture is 52. The other five Pathology 1 counts match
+     their sources, so only this one is corrected. */
+  try { if (typeof DATA !== "undefined" && DATA.path3) DATA.path3.slides = 52; } catch (e) {}
   function applySubject(subj) {
     ensureFund18();
     for (var lid in S1NOTES) {
