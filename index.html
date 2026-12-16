@@ -258,7 +258,7 @@ function home(){
 
 function picker(subj){
  const d=SUBJECTS[subj];
- hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختاري المحاضرة · pick a lecture</p>`;
+ hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختار/ي المحاضرة · pick a lecture</p>`;
  let h="";
  d.titles.forEach((t,i)=>{
   const lid=subj+(i+1), built=!!DATA[lid];
@@ -285,7 +285,7 @@ function tabsHtml(sid){
 
 function figHtml(fid){
  if(SVGS[fid])return `<div class="svgfig" data-svg="${fid}" onclick="openSvg(this.dataset.svg)"><button class="vexp" type="button">⤢ تكبير</button>${SVGS[fid]}</div><div class="figcap">${SVG_CAPS[fid]||""}</div>`;
- if(SCENES[fid])return `<div class="viewer" data-scene="${fid}"><div class="vtitle">${SCENES[fid].title}</div><div class="vhint">اسحب للف · إصبعين للتكبير · اضغط تكبير للشاشة الكاملة · drag to rotate, pinch to zoom, tap to enlarge</div></div><div class="figcap">${FIG_META[fid]||""}</div>`;
+ if(SCENES[fid])return `<div class="viewer" data-scene="${fid}"><div class="vtitle">${SCENES[fid].title}</div><div class="vhint">اسحب/ي للف · إصبعين للتكبير · اضغط/ي تكبير للشاشة الكاملة · drag to rotate, pinch to zoom, tap to enlarge</div></div><div class="figcap">${FIG_META[fid]||""}</div>`;
  return "";
 }
 
@@ -332,7 +332,7 @@ function openPic(src,inline){
  if(fullV)return;
  const url=inline==="src"?src:((window.FIGDATA||{})[src]||'');
  const o=document.createElement("div");o.id="vfull";
- o.innerHTML=`<div class="vfh"><div class="vft">Figure</div><button class="vfx" onclick="closeFull()">✕ إغلاق · Close</button></div><div class="svgsc"><div class="svgin"><img src="${url}" style="width:100%;display:block;border-radius:8px;background:#fff"></div></div><div class="svgz"><button onclick="picZ(-1)">−</button><button onclick="picZ(1)">+</button></div><div class="vfhint">اسحب للتحريك · زرار + و − للتكبير · drag to pan, use + / − to zoom</div>`;
+ o.innerHTML=`<div class="vfh"><div class="vft">Figure</div><button class="vfx" onclick="closeFull()">✕ إغلاق · Close</button></div><div class="svgsc"><div class="svgin"><img src="${url}" style="width:100%;display:block;border-radius:8px;background:#fff"></div></div><div class="svgz"><button onclick="picZ(-1)">−</button><button onclick="picZ(1)">+</button></div><div class="vfhint">اسحب/ي للتحريك · زرار + و − للتكبير · drag to pan, use + / − to zoom</div>`;
  document.body.appendChild(o);window.__vfull=1;history.pushState({vfull:1},"");
  fullV={V:null,o:o,z:1};picZ(0);
 }
@@ -372,13 +372,13 @@ function quiz(sid){
   const p=pct(qscore,Q.length);
   if(p>s.quizBest)s.quizBest=p;
   s.quizAtt++;save();
-  const msg=p>=90?"جامد جداً 🔥":p>=70?"كويس، راجعي الغلطات 👌":"محتاجة مراجعة تانية، بس هتظبط 💪";
+  const msg=p>=90?"جامد جداً 🔥":p>=70?"كويس، راجع/ي الغلطات 👌":"محتاجة مراجعة تانية، بس هتظبط 💪";
   let h=`<div class="card center"><div class="score-big">${qscore}/${Q.length}</div>
    <p><b>${p}%</b> · ${msg}</p>
    <p class="small">Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p>
-   <button class="btn" onclick="restartQuiz()">حاول تاني · Retry</button></div>`;
+   <button class="btn" onclick="restartQuiz()">حاول/ي تاني · Retry</button></div>`;
   if(qmiss.length){
-   h+=`<div class="card"><b>راجعي الأسئلة دي:</b>`+qmiss.map(m=>`<div class="missed"><b>${m.q}</b><br>Correct: ${m.o[m.a]}<span class="ar" style="display:block;direction:rtl;text-align:right;color:#57534e">${m.w}</span></div>`).join("")+`</div>`;
+   h+=`<div class="card"><b>راجع/ي الأسئلة دي:</b>`+qmiss.map(m=>`<div class="missed"><b>${m.q}</b><br>Correct: ${m.o[m.a]}<span class="ar" style="display:block;direction:rtl;text-align:right;color:#57534e">${m.w}</span></div>`).join("")+`</div>`;
   }
   return h;
  }
@@ -556,9 +556,9 @@ app.addEventListener("click",function(e){
  if(!w||!w.word||w.word.length<2)return;
  let hit=lookupWord(w.word+" "+w.next)||lookupWord(w.word);
  if(hit){
-  showPop(e.clientX,e.clientY,`<div class="par">${hit.ar}</div>${hit.en?`<div class="pen">${hit.term} - ${hit.en}</div>`:`<div class="pen">${hit.term}</div>`}<div class="prow2"><button onclick="speak('${hit.term.replace(/'/g,"")}')">🔊 نطق</button><button onclick="hidePop()">قفل</button></div>`);
+  showPop(e.clientX,e.clientY,`<div class="par">${hit.ar}</div>${hit.en?`<div class="pen">${hit.term} - ${hit.en}</div>`:`<div class="pen">${hit.term}</div>`}<div class="prow2"><button onclick="speak('${hit.term.replace(/'/g,"")}')">🔊 نطق</button><button onclick="hidePop()">إغلاق</button></div>`);
  }else{
-  showPop(e.clientX,e.clientY,`<div class="par none">"${w.word}" مفيش ترجمة جاهزة ليها</div><div class="pen">القاموس بيغطي المصطلحات العلمية المهمة بس.</div><div class="prow2"><button onclick="speak('${w.word.replace(/'/g,"")}')">🔊 نطق</button><button onclick="hidePop()">قفل</button></div>`);
+  showPop(e.clientX,e.clientY,`<div class="par none">"${w.word}" مفيش ترجمة جاهزة ليها</div><div class="pen">القاموس بيغطي المصطلحات العلمية المهمة بس.</div><div class="prow2"><button onclick="speak('${w.word.replace(/'/g,"")}')">🔊 نطق</button><button onclick="hidePop()">إغلاق</button></div>`);
  }
 });
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";speechSynthesis.speak(u)}catch(e){}}
@@ -577,11 +577,11 @@ function onSelectEnd(e){
   if(blk){
    const arb=blk.querySelector(".arb");
    if(arb){
-    showPop(r.left+r.width/2,r.bottom,`<div class="par">${arb.textContent}</div><div class="pen">ترجمة الفقرة (معدّة مسبقاً من المحاضرة)</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
+    showPop(r.left+r.width/2,r.bottom,`<div class="par">${arb.textContent}</div><div class="pen">ترجمة الفقرة (معدّة مسبقاً من المحاضرة)</div><div class="prow2"><button onclick="hidePop()">إغلاق</button></div>`);
     return;
    }
   }
-  showPop(r.left+r.width/2,r.bottom,`<div class="par none">مفيش ترجمة جاهزة للتحديد ده</div><div class="pen">الترجمة متاحة لكلمات القاموس وفقرات الشرح الرئيسية بس.</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
+  showPop(r.left+r.width/2,r.bottom,`<div class="par none">مفيش ترجمة جاهزة للتحديد ده</div><div class="pen">الترجمة متاحة لكلمات القاموس وفقرات الشرح الرئيسية بس.</div><div class="prow2"><button onclick="hidePop()">إغلاق</button></div>`);
  },60);
 }
 app.addEventListener("mouseup",onSelectEnd);
@@ -673,7 +673,7 @@ function openFull(sid){
  if(fullV)return;
  const d=SCENES[sid];
  const o=document.createElement("div");o.id="vfull";
- o.innerHTML=`<div class="vfh"><div class="vft">${d.title}</div><button class="vfx" onclick="closeFull()">✕ إغلاق · Close</button></div><div class="vcv"></div><div class="vfl"></div><div class="vfhint">اسحب للف · إصبعين للتكبير · drag to rotate, pinch to zoom · اضغط على رقم في القايمة تلاقيه على الموديل</div>`;
+ o.innerHTML=`<div class="vfh"><div class="vft">${d.title}</div><button class="vfx" onclick="closeFull()">✕ إغلاق · Close</button></div><div class="vcv"></div><div class="vfl"></div><div class="vfhint">اسحب/ي للف · إصبعين للتكبير · drag to rotate, pinch to zoom · اضغط/ي على رقم في القايمة تلاقيه على الموديل</div>`;
  document.body.appendChild(o);window.__vfull=1;
  history.pushState({vfull:1},"");
  const V=mkViewer(o.querySelector(".vcv"),sid,true);
@@ -685,7 +685,7 @@ function closeFull(){if(!fullV)return;if(history.state&&history.state.vfull){his
 function openSvg(fid){
  if(fullV)return;
  const o=document.createElement("div");o.id="vfull";
- o.innerHTML=`<div class="vfh"><div class="vft">Diagram</div><button class="vfx" onclick="closeFull()">✕ إغلاق · Close</button></div><div class="svgsc"><div class="svgin">${SVGS[fid]}</div></div><div class="svgz"><button onclick="svgZ(-1)">−</button><button onclick="svgZ(1)">+</button></div><div class="vfhint">${SVG_CAPS[fid]||""}<br>اسحب للتحريك · زرار + و − للتكبير · drag to pan, use + / − to zoom</div>`;
+ o.innerHTML=`<div class="vfh"><div class="vft">Diagram</div><button class="vfx" onclick="closeFull()">✕ إغلاق · Close</button></div><div class="svgsc"><div class="svgin">${SVGS[fid]}</div></div><div class="svgz"><button onclick="svgZ(-1)">−</button><button onclick="svgZ(1)">+</button></div><div class="vfhint">${SVG_CAPS[fid]||""}<br>اسحب/ي للتحريك · زرار + و − للتكبير · drag to pan, use + / − to zoom</div>`;
  document.body.appendChild(o);window.__vfull=1;history.pushState({vfull:1},"");
  fullV={V:null,o:o,z:1};svgZ(0);
 }
@@ -779,7 +779,7 @@ function revText(lecs){
 function revLabel(w,it){
  if(it.label&&!it.auto&&!it.lecs)return it.label;
  const l=revLecs(w,it);
- if(!l.length)return "مراجعة الأسبوع: لسه مفيش محاضرات متعلّم عليها «تم» (أو اختاري المحاضرات من تعديل اليوم)";
+ if(!l.length)return "مراجعة الأسبوع: لسه مفيش محاضرات متعلّم عليها «تم» (أو اختار/ي المحاضرات من تعديل اليوم)";
  return "مراجعة الأسبوع: "+revText(l).join(" + ")+" · "+l.length+(l.length===1?" lecture":" lectures")+" (كويز + تسميع)";
 }
 function planStats(){
@@ -828,7 +828,7 @@ function planView(){
  const stats=planStats();
  const jsDay=di.jsd;
  let h=`<div class="card"><h3 style="margin-top:0">جدول المذاكرة · Study plan</h3>
-  <p class="small" dir="rtl" style="margin-top:0;text-align:right">خطة مقترحة لكل المواد السبعة: حوالي 14 محاضرة في الأسبوع من السبت للخميس (بتتوزع على المواد مع بعض)، والجمعة مراجعة الأسبوع. عدّليها زي ما يناسبك: زرار «تعديل اليوم» تحت كل يوم تغيّر بيه عدد المحاضرات وتختاري أنهي محاضرات، ومراجعة الجمعة بتتبني من المحاضرات اللي علّمتي عليها «تم» (وتقدري تعدّليها). الأسبوع 1 بيبدأ يوم السبت ${fmtD(planStartDate())}، وعلامة «اليوم» بتتحرك لوحدها حسب تاريخ النهارده. والمحاضرة اللي الأسبوع يخلص وانتي لسه مذاكرتهاش بتظهر في الأسبوع اللي بعده جنب محاضرة نفس المادة وعليها علامة «متأخرة» لحد ما تعلّمها «تم».</p>
+  <p class="small" dir="rtl" style="margin-top:0;text-align:right">خطة مقترحة لكل المواد السبعة: حوالي 14 محاضرة في الأسبوع من السبت للخميس (بتتوزع على المواد مع بعض)، والجمعة مراجعة الأسبوع. عدّلها زي ما يناسبك: زرار «تعديل اليوم» تحت كل يوم بيغيّر بيه عدد المحاضرات وتختار/ي أنهي محاضرات، ومراجعة الجمعة بتتبني من المحاضرات اللي عليها «تم» (وتقدر/ي تعدّلها). الأسبوع 1 بيبدأ يوم السبت ${fmtD(planStartDate())}، وعلامة «اليوم» بتتحرك لوحدها حسب تاريخ النهارده. والمحاضرة اللي الأسبوع يخلص وانتي لسه مذاكرتهاش بتظهر في الأسبوع اللي بعده جنب محاضرة نفس المادة وعليها علامة «متأخرة» لحد ما تعلّمها «تم».</p>
   <div class="bar" style="margin:8px 0"><div style="width:${stats.pct}%"></div></div>
   <div class="pct">${stats.done}/${stats.total} sessions done</div></div>
   <div class="card" style="padding:12px"><div class="weekrow">`;
@@ -844,13 +844,13 @@ function planView(){
   if(planFormDay===jsd){
    h+=`<div class="addbox"><select id="pf-subj" onchange="planLecOpts()"><option value="elec">Fundamentals of Electronics</option><option value="anat">Radiographic Anatomy</option><option value="path">Pathology 1</option><option value="physio">Physiology</option><option value="physics">Physics 1</option><option value="fund">Fundamentals of Radiography</option><option value="care">Patient Care</option><option value="rev">مراجعة / Review</option></select>
     <select id="pf-lec"></select>
-    <button class="btn" style="margin-top:6px;padding:10px" onclick="planAdd(${jsd})">أضف لليوم ده</button></div>`;
+    <button class="btn" style="margin-top:6px;padding:10px" onclick="planAdd(${jsd})">أضف/ي لليوم ده</button></div>`;
   }
   const lateL=LI.at[planWeek+"|"+jsd]||[];
   lateL.forEach(x=>{
    const s=x.it,lid=s.s+(s.l+1),inApp=!!DATA[lid];
    h+=`<div class="sess late"><div class="dot" style="background:#dc2626"></div><div class="si"><span class="ltag">متأخرة</span>${SUBJECTS[s.s].name} - Lec ${s.l+1}: ${LECTURES[s.s][s.l]}<small>من أسبوع ${x.w} · ${DAYS.find(d=>d[0]===x.jd)[1]}</small></div>
-    ${inApp?`<button class="chk" style="background:var(--grad);color:#fff;border:0" onclick="goLec('${lid}')">افتحي</button>`:''}
+    ${inApp?`<button class="chk" style="background:var(--grad);color:#fff;border:0" onclick="goLec('${lid}')">افتح/ي</button>`:''}
     <button class="chk" onclick="planToggleLate(${x.w},${x.jd},${x.i})">تم</button></div>`;
   });
   if(!list.length&&!lateL.length)h+=`<div class="small" style="margin:8px 0">مفيش جلسات - راحة 😌</div>`;
@@ -859,7 +859,7 @@ function planView(){
    const lid=s.s+(s.l+1);
    const inApp=(s.s!=="rev"&&DATA[lid]);
    h+=`<div class="sess ${s.done?'done':''}"><div class="dot"></div><div class="si">${label}<small>${s.s==="rev"?"مراجعة أسبوعية":(inApp?"موجودة في التطبيق ✅":"")}</small>${(LI.from[planWeek+"|"+jsd+"|"+i]&&!s.done)?`<small class="lnote">متأخرة ← ظاهرة في أسبوع ${LI.from[planWeek+"|"+jsd+"|"+i].w} يوم ${DAYS.find(d=>d[0]===LI.from[planWeek+"|"+jsd+"|"+i].jd)[1]}</small>`:""}</div>
-    ${inApp?`<button class="chk" style="background:var(--grad);color:#fff;border:0" onclick="goLec('${lid}')">افتحي</button>`:''}
+    ${inApp?`<button class="chk" style="background:var(--grad);color:#fff;border:0" onclick="goLec('${lid}')">افتح/ي</button>`:''}
     <button class="chk" onclick="planToggle(${jsd},${i})">${s.done?'✓':'تم'}</button>
     <button class="del" onclick="planDel(${jsd},${i})">حذف</button></div>`;
   });
@@ -890,12 +890,12 @@ window.planAdd=planAdd;
 function subjOpts(sel){return Object.keys(SUBJECTS).map(k=>`<option value="${k}"${k===sel?' selected':''}>${SUBJECTS[k].name}</option>`).join("")}
 function planEditorHTML(jsd){
  const e=planEdit,fri=(jsd===5);
- let h=`<div class="addbox" style="border:2px solid #fbbf24"><div class="small" dir="rtl" style="text-align:right;margin-bottom:6px">${fri?"مراجعة الجمعة: اختاري المحاضرات اللي عايز تراجعها (الافتراضي: اللي علّمتي عليها «تم» الأسبوع ده).":"اختاري عدد المحاضرات واللي هتذاكرها اليوم ده. احذف صف أو ضيف صف."}</div>`;
+ let h=`<div class="addbox" style="border:2px solid #fbbf24"><div class="small" dir="rtl" style="text-align:right;margin-bottom:6px">${fri?"مراجعة الجمعة: اختار/ي المحاضرات اللي هتراجعها (الافتراضي: اللي عليها «تم» الأسبوع ده).":"اختار/ي عدد المحاضرات واللي هتذاكرها اليوم ده. احذف/ي صف أو ضيف/ي صف."}</div>`;
  e.rows.forEach((r,i)=>{
   h+=`<div style="display:flex;gap:6px;margin:6px 0;align-items:center"><select style="flex:1;min-width:0" onchange="planEditSet(${i},'s',this.value)">${subjOpts(r.s)}</select><select style="flex:1.4;min-width:0" onchange="planEditSet(${i},'l',this.value)">${LECTURES[r.s].map((l,j)=>`<option value="${j}"${j===r.l?' selected':''}>Lec ${j+1}: ${l}</option>`).join("")}</select><button class="del" onclick="planEditDel(${i})">حذف</button></div>`;
  });
- if(!e.rows.length)h+=`<div class="small" style="margin:6px 0">${fri?"مفيش محاضرات مختارة، هتتبني تلقائي من اللي علّمتي عليه «تم».":"اليوم ده هيبقى راحة."}</div>`;
- h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="chk" onclick="planEditAdd()">+ محاضرة</button>${fri?`<button class="chk" onclick="planEditAuto()">رجّع تلقائي</button>`:''}<button class="btn" style="flex:1;padding:8px" onclick="planEditSave()">حفظ</button><button class="chk" onclick="planEditCancel()">إلغاء</button></div></div>`;
+ if(!e.rows.length)h+=`<div class="small" style="margin:6px 0">${fri?"مفيش محاضرات مختارة، هتتبني تلقائي من اللي عليه «تم».":"اليوم ده هيبقى راحة."}</div>`;
+ h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="chk" onclick="planEditAdd()">+ محاضرة</button>${fri?`<button class="chk" onclick="planEditAuto()">رجّع/ي تلقائي</button>`:''}<button class="btn" style="flex:1;padding:8px" onclick="planEditSave()">حفظ</button><button class="chk" onclick="planEditCancel()">إلغاء</button></div></div>`;
  return h;
 }
 function planEditOpen(jsd){
@@ -934,21 +934,21 @@ window.planDel=planDel;
 /* ---------- guided tour ---------- */
 const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Faculty of Radiology Level 2! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
- {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح وكويز وتسميع ونوتس. دوسي على المادة تفتح قائمة المحاضرات."},
- {go:"subj:elec",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوسي على المحاضرة تفتحها."},
+ {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح وكويز وتسميع ونوتس. دوس/ي على المادة تفتح قائمة المحاضرات."},
+ {go:"subj:elec",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس/ي على المحاضرة تفتحها."},
  {go:["elec1","learn"],sel:".tabs",text:"التبويبات جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة قبل الكويز، Quiz للاختبار، Recall للتسميع، Progress لمتابعة مستواك."},
- {go:["elec1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكيه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
- {go:["elec1","learn"],sel:".sec .blk p",text:"دوسي على أي كلمة إنجليزية في الشرح تطلعلك ترجمتها العلمية بالعربي ومعناها ونطقها. ولو حددتي جملة، تظهر ترجمة الفقرة كلها. الكلمات اللي مش في القاموس هتقولك بصراحة إن مفيش ترجمة."},
- {go:["elec1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوسي على المصطلح يظهر تعريفه إنجليزي وعربي."},
- {go:["elec1","notes"],sel:".nlist",text:"تبويب Notes (قبل الكويز): مراجعة سريعة، بيطلّعلك لوحده أهم نقاط المحاضرة مترتبة بالأهمية (★ الأهم الأول)، من غير ما تكتب حاجة. زرار «الأهم بس» يعرضلك أهم النقاط بس، ولو دوستي «عرض الكل» تشوفي الباقي والمصطلحات الأساسية."},
- {go:["elec1","quiz"],sel:".card",text:"الكويز: اختر إجابة وشوف التصحيح والشرح بالعربي فوراً. درجتك بتتسجل وأفضل نتيجة بتتحفظ لكل محاضرة لوحدها."},
- {go:["elec1","recall"],sel:".card",text:"التسميع: جاوبي من دماغك الأول، وبعدين اعرضي الإجابة النموذجية وقارن وقيّم نفسك."},
- {go:["anat1","learn"],sel:".pic",text:"صور من سلايدات المحاضرة: في أغلب المحاضرات هتلاقي صورتين من السلايدات نفسها (أشعة، رسومات، جداول) وسط السكاشن. دوسي على الصورة تفتح بالحجم الكبير وتقدري تكبّري بزرار + و −. الصور محفوظة أوفلاين."},
- {go:["elec1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال خلصت في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك ده بس."},
- {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد السبعة (حوالي 14 محاضرة في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدري تضيفي وتمسحي وتعلّمي الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتحي) يوديك عليها على طول."},
- {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّميها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
- {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّري عدد محاضرات اليوم ده وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمتي عليها «تم» الأسبوع ده، وتقدري تعدّليها بإيدك."},
- {go:"home",sel:null,text:"خلصت الجولة! تقدري تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة 💪"},
+ {go:["elec1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّك/ي المفتاح لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، ولو رجّعت المفتاح على EN يرجع إنجليزي بس."},
+ {go:["elec1","learn"],sel:".sec .blk p",text:"دوس/ي على أي كلمة إنجليزية في الشرح تطلعلك ترجمتها العلمية بالعربي ومعناها ونطقها. ولو فيه جملة محددة، تظهر ترجمة الفقرة كلها. الكلمات اللي مش في القاموس بتقولك بصراحة إن مفيش ترجمة."},
+ {go:["elec1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس/ي على المصطلح يظهر تعريفه إنجليزي وعربي."},
+ {go:["elec1","notes"],sel:".nlist",text:"تبويب Notes (قبل الكويز): مراجعة سريعة، بيطلّعلك لوحده أهم نقاط المحاضرة مترتبة بالأهمية (★ الأهم الأول)، من غير كتابة حاجة. زرار «الأهم بس» يعرض أهم النقاط بس، و«عرض الكل» يعرض الباقي والمصطلحات الأساسية."},
+ {go:["elec1","quiz"],sel:".card",text:"الكويز: اختار/ي إجابة وشوف/ي التصحيح والشرح بالعربي فوراً. درجتك بتتسجل وأفضل نتيجة بتتحفظ لكل محاضرة لوحدها."},
+ {go:["elec1","recall"],sel:".card",text:"التسميع: جاوب/ي من دماغك الأول، وبعدين اعرض/ي الإجابة النموذجية وقارن/ي وقيّم/ي نفسك."},
+ {go:["anat1","learn"],sel:".pic",text:"صور من سلايدات المحاضرة: في أغلب المحاضرات فيه صورتين من السلايدات نفسها (أشعة، رسومات، جداول) وسط السكاشن. اضغط/ي على الصورة تفتح بالحجم الكبير، والتكبير بزرار + و −. الصور محفوظة أوفلاين."},
+ {go:["elec1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال اتخلص في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك ده بس."},
+ {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد السبعة (حوالي 14 محاضرة في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر/ي تضيف/ي وتمسح/ي وتعلّم/ي الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح/ي) يوديك عليها على طول."},
+ {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّم/ي عليها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
+ {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر/ي عدد محاضرات اليوم ده واختار/ي أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي عليها «تم» الأسبوع ده، وتقدر/ي تعدّلها بإيدك."},
+ {go:"home",sel:null,text:"الجولة خلصت! تقدر/ي تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة 💪"},
 ];
 let tourI=0;
 function tourStart(){tourI=0;showTourStep()}

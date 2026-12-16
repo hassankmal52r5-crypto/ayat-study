@@ -100,7 +100,7 @@
         '<div class="lec">' + (locked ? 'مقفول مؤقتاً · locked' : subs.length + ' subjects · ' + nl + ' lectures in the app') + '</div>' +
         '</button>';
     });
-    h += '<div class="footer-note">اختاري/ي السمستر الأول، وبعدها المادة · Tap any English word for its Arabic translation · Progress is saved on this device.</div>';
+    h += '<div class="footer-note">اختار/ي السمستر الأول، وبعدها المادة · Tap any English word for its Arabic translation · Progress is saved on this device.</div>';
     app.innerHTML = h;
   };
 
@@ -133,7 +133,7 @@
   window.picker = function (subj) {
     var d = defOf(subj);
     var sem = S2.subjects[subj] ? 2 : 1;
-    hdr.innerHTML = '<button class="back" onclick="goSem(' + sem + ')">&#8592; Subjects</button><div class="hrow"><h1>' + d.name + '</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختاري المحاضرة · pick a lecture</p>';
+    hdr.innerHTML = '<button class="back" onclick="goSem(' + sem + ')">&#8592; Subjects</button><div class="hrow"><h1>' + d.name + '</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختار/ي المحاضرة · pick a lecture</p>';
     var h = "";
     (d.titles || []).forEach(function (t, i) {
       var lid = subj + (i + 1), built = !!DATA[lid];
