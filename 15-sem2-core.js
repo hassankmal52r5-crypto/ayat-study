@@ -8,8 +8,30 @@
     st.id = "fac-footer-fix";
     st.textContent = ".footer-note{display:block;position:static;clear:both;text-align:center;" +
       "font-size:11.5px;color:var(--muted);margin:22px auto 12px;padding:0 6px;line-height:1.65;" +
-      "max-width:100%;overflow-wrap:anywhere}";
+      "max-width:100%;overflow-wrap:anywhere}" +
+      ".figcaprow{display:flex;align-items:center;gap:10px;margin:8px 2px 0}" +
+      ".figcaprow .figcap{flex:1;margin:0;text-align:left}" +
+      ".figzoom{position:static;flex:none;width:34px;height:34px;display:flex;align-items:center;" +
+      "justify-content:center;border:0;border-radius:99px;background:#ede9fe;color:#5b3fa8;cursor:pointer}";
     (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+
+/* The zoom control belongs in the caption row, never on the picture: a button over a figure's own
+   label hides the very words the figure is there to show. Overrides the shell's frame so this
+   reaches the app through the content path instead of needing a new APK. */
+(function () {
+  try {
+    if (!window.figFrame) return;
+    var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.6 15.6 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    window.figFrame = function (f) {
+      if (!f) return "";
+      var cap = f.cap || "", src = f.src || f.img || "";
+      var img = f.src ? 'src="' + src + '"' : 'data-f="' + src + '"';
+      return '<div class="figwrap"><img class="figimg" alt="' + cap.replace(/"/g, "") + '" ' + img + '></div>' +
+        '<div class="figcaprow"><div class="figcap">' + cap + '</div>' +
+        '<button class="figzoom" type="button" aria-label="تكبير الشكل" onclick="openPic(\'' + src + '\',\'' + (f.src ? "src" : "") + '\')">' + ICON + '</button></div>';
+    };
   } catch (e) {}
 })();
 

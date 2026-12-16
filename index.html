@@ -92,7 +92,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .svgfig{position:relative;cursor:pointer;padding-top:36px}
 .svgfig .vexp{background:#ede9fe;border-color:#c4b5fd;color:#6d28d9}
 #vfull .vfhint{color:#a79bc4;font-size:11px;text-align:center;padding:0 10px 12px;direction:rtl}
-.pic{position:relative;margin:10px 0;cursor:zoom-in}.figwrap{position:relative;line-height:0;border-radius:14px;overflow:hidden;background:#f7f5ff}.figimg{width:100%;display:block;border:0;border-radius:14px;background:#f7f5ff}.figzoom{position:absolute;right:8px;bottom:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:99px;background:rgba(255,255,255,.92);color:#5b3fa8;box-shadow:0 2px 10px rgba(46,16,101,.25);cursor:pointer;z-index:2}.figzoom:active{transform:scale(.94)}.figcard{padding:12px}.pic .vexp{background:#ede9fe;border-color:#c4b5fd;color:#6d28d9}.pic img{width:100%;border-radius:10px;border:1px solid #e5e0f5;display:block;background:#fff}
+.pic{position:relative;margin:10px 0;cursor:zoom-in}.figwrap{position:relative;line-height:0;border-radius:14px;overflow:hidden;background:#f7f5ff}.figimg{width:100%;display:block;border:0;border-radius:14px;background:#f7f5ff}.figcaprow{display:flex;align-items:center;gap:10px;margin:8px 2px 0}.figcaprow .figcap{flex:1;margin:0;text-align:left}.figzoom{position:static;flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;border-radius:99px;background:#ede9fe;color:#5b3fa8;cursor:pointer}.figzoom:active{transform:scale(.94)}.figcard{padding:12px}.pic .vexp{background:#ede9fe;border-color:#c4b5fd;color:#6d28d9}.pic img{width:100%;border-radius:10px;border:1px solid #e5e0f5;display:block;background:#fff}
 .figcap{font-size:12px;color:var(--muted);margin:6px 2px 0;text-align:center;line-height:1.5}
 /* quiz */
 .q{font-size:16px;font-weight:800;line-height:1.5;margin-bottom:12px}
@@ -295,7 +295,8 @@ function figHtml(fid){
 const ZOOMICON='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.6 15.6 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function figFrame(f){
  const cap=f.cap||"", src=f.src||f.img||"";
- return `<div class="figwrap"><img class="figimg" alt="${(cap||"").replace(/"/g,"")}" ${f.src?`src="${f.src}"`:`data-f="${src}"`}><button class="figzoom" type="button" aria-label="تكبير الشكل" onclick="openPic('${src}','${f.src?"src":""}')">${ZOOMICON}</button></div>`+(cap?`<div class="figcap">${cap}</div>`:"");
+ return `<div class="figwrap"><img class="figimg" alt="${(cap||"").replace(/"/g,"")}" ${f.src?`src="${f.src}"`:`data-f="${src}"`}></div>`+
+   `<div class="figcaprow"><div class="figcap">${cap}</div><button class="figzoom" type="button" aria-label="تكبير الشكل" onclick="openPic('${src}','${f.src?"src":""}')">${ZOOMICON}</button></div>`;
 }
 window.figFrame=figFrame;
 function figCard(f){
