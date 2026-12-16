@@ -1,7 +1,7 @@
 {
- "name": "Ayat Study",
- "short_name": "Ayat Study",
- "description": "Offline study app for Semester 1 lectures with flashcards, quizzes, recall and a study plan.",
+ "name": "Faculty of Radiology Level 2",
+ "short_name": "Faculty of Radiology Level 2",
+ "description": "Lecture notes for the Faculty of Radiology Level 2: cards with the Arabic under the English, figures from the slides, quizzes and recall.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
