@@ -500,8 +500,8 @@ try { if (typeof window.render === "function") window.render(); } catch (e) {}
 })();
 
 /* Semester 2 subjects get the same treatment as Semester 1: their own tint, their own rounded
-   tile and their own drawn mark, and the Semester 2 card on the home screen stops showing a
-   padlock once the semester is open. Colour and marks only; words, sizes and positions stay. */
+   tile and their own drawn mark. The Semester 2 card on the home screen keeps its own padlock
+   exactly as the app draws it; this block leaves that card alone. */
 (function () {
   try {
     if (document.getElementById("fac-look-subs2")) return;
@@ -539,14 +539,6 @@ try { if (typeof window.render === "function") window.render(); } catch (e) {}
              sel + '::after{content:"";position:absolute;left:25px;top:50%;transform:translateY(-50%);' +
                "width:20px;height:20px;background:" + ink + ";-webkit-mask:" + mk(P[k]) + ";mask:" + mk(P[k]) + "}";
     });
-    var open = 'html.s2open .card.subj[onclick*="goSem(2)"]';
-    css += open + "{background:linear-gradient(135deg,#f8fafc,#eef2f7)!important;" +
-             "box-shadow:inset 0 0 0 1.5px #e2e8f0,0 2px 10px rgba(46,16,101,.06)!important;" +
-             "position:relative;padding-left:66px!important}" +
-           open + '::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);' +
-             "width:38px;height:38px;border-radius:13px;background:#e0e7ff}" +
-           open + '::after{content:"";position:absolute;left:25px;top:50%;transform:translateY(-50%);' +
-             "width:20px;height:20px;background:#3730a3;-webkit-mask:" + mk(STACK) + ";mask:" + mk(STACK) + "}";
     var st = document.createElement("style");
     st.id = "fac-look-subs2";
     st.textContent = css;
