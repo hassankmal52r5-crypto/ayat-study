@@ -41,7 +41,17 @@ echo "== assets"
 
 echo "== res"
 cp "$HERE/AndroidManifest.xml" "$WORK/AndroidManifest.xml"
-cp "$HERE/ic_launcher.png" "$WORK/res/mipmap-xhdpi/ic_launcher.png"
+# launcher icon: one PNG per density, so the launcher picks the right one on every screen;
+# the single ic_launcher.png is still used when the density folders are not there
+for D in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  if [ -f "$HERE/res/mipmap-$D/ic_launcher.png" ]; then
+    mkdir -p "$WORK/res/mipmap-$D"
+    cp "$HERE/res/mipmap-$D/ic_launcher.png" "$WORK/res/mipmap-$D/ic_launcher.png"
+  fi
+done
+if [ ! -f "$WORK/res/mipmap-xxxhdpi/ic_launcher.png" ]; then
+  cp "$HERE/ic_launcher.png" "$WORK/res/mipmap-xhdpi/ic_launcher.png"
+fi
 cat > "$WORK/res/values/strings.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
