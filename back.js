@@ -19,7 +19,19 @@ window.__bk=1;var stack=[],last=null,pop=0;
 function closeTop(){var o=H.overlays||[];for(var i=0;i<o.length;i++){try{if(o[i]())return true}catch(e){}}return false}
 function stepBack(){
  if(!H.key)return false;var now=H.key();
- while(stack.length){var k=stack.pop();if(k!==now&&H.ok(k)){pop=1;try{H.apply(k)}finally{pop=0}last=H.key();return true}}
+ while(stack.length){var k=stack.pop();if(k!==now&&H.ok(k)){
+  var cn=String(now).split("|")[0], ck=String(k).split("|")[0];
+  /* opened straight into a lecture (deep link or a fresh open): one back goes to that subject's
+     list, not all the way home */
+  if(ck==="null"&&cn&&cn.indexOf("subj:")!==0&&!/^sem[12]$/.test(cn)&&cn!=="plan"&&cn!=="lab"){
+   var sj=cn.replace(/[0-9]+$/,"");
+   if(sj&&typeof goSubj==="function"){pop=1;try{goSubj(sj)}finally{pop=0}last=H.key();return true}}
+  pop=1;try{H.apply(k)}finally{pop=0}last=H.key();return true}}
+ if(!stack.length){/* a deep link or a fresh open: a lecture steps up to its own subject list */
+  var c=(typeof cur!=="undefined")?cur:null;
+  if(c&&String(c).indexOf("subj:")!==0&&!/^sem[12]$/.test(String(c))&&c!=="plan"&&c!=="lab"){
+   var sj=String(c).replace(/[0-9]+$/,"");
+   if(sj&&typeof goSubj==="function"){pop=1;try{goSubj(sj)}finally{pop=0}last=H.key();return true}}}
  if(H.isHome&&!H.isHome()&&H.goHome){pop=1;try{H.goHome()}finally{pop=0}last=H.key();return true}
  return false}
 window.__bkSync=function(){var n=H.key();if(n!==last){if(!pop&&last!==null){if(stack[stack.length-1]===n)stack.pop();else{stack.push(last);if(stack.length>60)stack.shift()}}last=n}};

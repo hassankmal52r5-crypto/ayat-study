@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="back.js" defer></script><meta charset="utf-8">
+<script src="back.js?v=2026-12-19T1740" defer></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Faculty of Radiology Level 2</title>
 <meta name="theme-color" content="#7c3aed">
@@ -175,6 +175,17 @@ header h1{font-size:19px!important;line-height:1.15;letter-spacing:-.2px;white-s
 </style>
 </head>
 <body>
+
+
+<div id="bootsplash" aria-hidden="true"><div class="bs-in"><img src="splash-icon.png" alt="" width="92" height="92" style="border-radius:20px"><div class="bs-t">Faculty of Radiology</div><div class="bs-s">Level 2</div><div class="bs-d"></div></div></div>
+<style>#bootsplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#7c3aed 0%,#6d28d9 55%,#4c1d95 100%);opacity:1;transition:opacity .18s ease}#bootsplash.bs-out{opacity:0;pointer-events:none}#bootsplash .bs-in{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-family:inherit}#bootsplash img{filter:drop-shadow(0 8px 22px rgba(0,0,0,.28))}#bootsplash .bs-t{font-size:19px;font-weight:800;letter-spacing:.2px;margin-top:6px}#bootsplash .bs-s{font-size:13px;font-weight:600;opacity:.82}#bootsplash .bs-d{margin-top:16px;width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.28);border-top-color:#fff;animation:bsSpin .8s linear infinite}@keyframes bsSpin{to{transform:rotate(360deg)}}</style>
+<script>(function(){var S=document.getElementById('bootsplash');if(!S)return;var done=false;
+ function hide(){if(done)return;done=true;S.classList.add('bs-out');setTimeout(function(){try{S.remove()}catch(e){}},220);}
+ function ready(){try{if(window.__ayatBootDone===1)return true;}catch(e){}try{if(window.fac&&fac.ready)return true;}catch(e){}return false;}
+ function tick(){if(ready()){requestAnimationFrame(function(){requestAnimationFrame(hide)});return true;}return false;}
+ var n=0,t=setInterval(function(){n++;if(tick()||n>120)clearInterval(t);},50);
+ setTimeout(function(){if(!done){tick();setTimeout(hide,600);}},6000);})();</script>
+
 <header id="hdr"><div class="hrow"><h1 style="font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 84px)">Faculty of Radiology Level 2</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · Semester 2 · offline</p></header>
 <div class="wrap" id="app"><button class="card subj" onclick="goSem(1)"><h2>Semester 1</h2><div class="lec">7 subjects · 96 lectures in the app</div></button><button class="card subj" onclick="goSem(2)"><h2>Semester 2<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4c1d95" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px;margin-left:4px"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></h2><div class="lec">مقفول مؤقتاً · locked</div></button></div>
 <div id="pop"></div>
