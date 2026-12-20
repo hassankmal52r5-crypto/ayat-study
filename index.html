@@ -327,7 +327,7 @@ function figCard(f){
 }
 window.figCard=figCard;
 
-function toggleLang(btn,secid){const on=!window.__arLive;window.__arLive=on;document.querySelectorAll("#app .card.sec").forEach(function(c){c.classList.toggle("show-ar",on);var b=c.querySelector(".langbtn");if(b){b.classList.toggle("on",on);b.setAttribute("aria-checked",on?"true":"false");var k=b.querySelector(".knob");if(k)k.textContent=on?"\u0639":"EN";}});} window.toggleLang=toggleLang;
+function toggleLang(btn,secid){var card=btn.closest(".sec");var on=!card.classList.contains("show-ar");card.classList.toggle("show-ar",on);btn.classList.toggle("on",on);btn.setAttribute("aria-checked",on?"true":"false");var k=btn.querySelector(".knob");if(k)k.textContent=on?"\u0639":"EN";} window.toggleLang=toggleLang;
 
 function toggleTerm(el){ const n=el.nextElementSibling; n.style.display=n.style.display==="block"?"none":"block"; }
 window.toggleTerm=toggleTerm;
@@ -352,7 +352,7 @@ window.openPic=openPic;
 function hydrate(){document.querySelectorAll('img[data-f]:not([src])').forEach(i=>{const v=window.FIGDATA&&FIGDATA[i.dataset.f];if(v)i.src=v})}
 window.hydrate=hydrate;
 new MutationObserver(hydrate).observe(document.documentElement,{childList:true,subtree:true});
-function learn(sid){window.__arLive=false;
+function learn(sid){
  const d=DATA[sid], s=st(sid);
  let h="";let secIdx=0;
  for(const sec of d.sections){

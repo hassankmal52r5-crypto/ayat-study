@@ -1,6 +1,6 @@
 {
- "build": "2026-12-20T1308",
- "note": "Learn card: Arabic toggle starts off (English) every time; it is not stored, leaving the lecture resets it",
+ "build": "2026-12-20T1313",
+ "note": "Learn card: Arabic switch is per section, starts off in English, nothing stored",
  "count": 70,
  "files": [
   {
@@ -350,7 +350,7 @@
   },
   {
    "f": "sw.js",
-   "h": "d4acd6d86b",
+   "h": "777e879896",
    "b": 11565
   }
  ]
