@@ -1,6 +1,6 @@
 {
- "build": "2026-12-20T1344",
- "note": "Radiographic Anatomy lecture 1, body cavities: the Arabic block is now Arabic only (dorsal, ventral, cranial, spinal, thoracic, abdominal, pelvic, abdominopelvic, diaphragm and peritoneum all in Arabic terms), no Latin left in it",
+ "build": "2026-12-20T1419",
+ "note": "Radiographic Anatomy 1: the abdominal-regions diagram was on the Body cavities card, where it does not belong; it now sits on the Nine regions card with its own caption and Body cavities has no figure",
  "count": 70,
  "files": [
   {
@@ -40,8 +40,8 @@
   },
   {
    "f": "s1-anat.js",
-   "h": "cfae47b9bc",
-   "b": 5738843
+   "h": "87e77abe4f",
+   "b": 5738862
   },
   {
    "f": "s1-care-b.js",
@@ -350,7 +350,7 @@
   },
   {
    "f": "sw.js",
-   "h": "0e447e4646",
+   "h": "413e6aa8d2",
    "b": 11565
   }
  ]
