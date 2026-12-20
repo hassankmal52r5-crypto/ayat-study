@@ -1,6 +1,6 @@
 {
- "build": "2026-12-20T0950",
- "note": "Merged from the my-3go faculty build (electricity: inline maths in left-to-right blocks, four slide-screenshot figures cropped to the symbol) into this site, keeping the sections that only existed here: physics12_cross, physics12_layout, physics12_traps, physics13_figure, tech3_77, tech3_82.",
+ "build": "2026-12-20T1038",
+ "note": "30 figures replaced with generated illustrations; 11 captions relabelled رسم توضيحي; 3 English captions corrected",
  "count": 70,
  "files": [
   {
@@ -65,8 +65,8 @@
   },
   {
    "f": "s1-fund.js",
-   "h": "1968f00be4",
-   "b": 18039247
+   "h": "3e7d7899bc",
+   "b": 18790056
   },
   {
    "f": "s1-path.js",
@@ -280,13 +280,13 @@
   },
   {
    "f": "sem2-prot-3.js",
-   "h": "f3bbe52315",
-   "b": 844364
+   "h": "62fe094962",
+   "b": 885218
   },
   {
    "f": "sem2-prot-4.js",
-   "h": "0e73b7f217",
-   "b": 468931
+   "h": "82621b74c9",
+   "b": 640271
   },
   {
    "f": "sem2-prot-5.js",
@@ -295,8 +295,8 @@
   },
   {
    "f": "sem2-prot-6.js",
-   "h": "9b8f6eb923",
-   "b": 1202891
+   "h": "22e602301d",
+   "b": 1584783
   },
   {
    "f": "sem2-sect-1.js",
