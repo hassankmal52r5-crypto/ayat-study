@@ -1,5 +1,5 @@
 {
- "build": "2026-12-20T0943",
+ "build": "2026-12-20T0950",
  "note": "Merged from the my-3go faculty build (electricity: inline maths in left-to-right blocks, four slide-screenshot figures cropped to the symbol) into this site, keeping the sections that only existed here: physics12_cross, physics12_layout, physics12_traps, physics13_figure, tech3_77, tech3_82.",
  "count": 70,
  "files": [
@@ -350,7 +350,7 @@
   },
   {
    "f": "sw.js",
-   "h": "d09ef273fe",
+   "h": "6cb6026e60",
    "b": 11565
   }
  ]
