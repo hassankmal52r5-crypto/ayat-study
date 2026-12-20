@@ -43,12 +43,8 @@ echo "== res"
 cp "$HERE/AndroidManifest.xml" "$WORK/AndroidManifest.xml"
 # launcher icon: one PNG per density, so the launcher picks the right one on every screen;
 # the single ic_launcher.png is still used when the density folders are not there
-for D in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-  if [ -f "$HERE/res/mipmap-$D/ic_launcher.png" ]; then
-    mkdir -p "$WORK/res/mipmap-$D"
-    cp "$HERE/res/mipmap-$D/ic_launcher.png" "$WORK/res/mipmap-$D/ic_launcher.png"
-  fi
-done
+# every density folder plus the adaptive-icon XML and its colour, copied whole
+cp -r "$HERE/res/." "$WORK/res/"
 if [ ! -f "$WORK/res/mipmap-xxxhdpi/ic_launcher.png" ]; then
   cp "$HERE/ic_launcher.png" "$WORK/res/mipmap-xhdpi/ic_launcher.png"
 fi
@@ -67,9 +63,12 @@ echo "== aapt2"
   --version-code "$VC" --version-name "$VN" --auto-add-overlay
 
 echo "== javac"
-javac -nowarn -source 8 -target 8 -bootclasspath "$PLATFORM" -d obj \
-  "$HERE/MainActivity.java" gen/com/hassankmal52r5crypto/radiology2/R.java 2>&1 \
-  | grep -v 'bootstrap class path\|source value 8\|target value 8\|deprecat' || true
+"$JAVA_HOME/bin/javac" -nowarn -source 8 -target 8 -bootclasspath "$PLATFORM" -d obj \
+  "$HERE/MainActivity.java" gen/com/hassankmal52r5crypto/radiology2/R.java
+if [ -z "$(find obj -name '*.class' | head -1)" ]; then
+  echo "javac produced no classes - refusing to build" >&2
+  exit 1
+fi
 
 echo "== d8"
 find obj -name '*.class' > classes.txt

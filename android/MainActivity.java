@@ -2,10 +2,14 @@ package com.hassankmal52r5crypto.radiology2;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.ViewGroup;
+import android.util.Base64;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -21,6 +25,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.Charset;
 import java.util.HashMap;
 
 /**
@@ -43,15 +48,29 @@ import java.util.HashMap;
  */
 public final class MainActivity extends Activity {
 
-    private static final String ORIGIN = "https://hassankmal52r5-crypto.github.io/ayat-study/";
+    /* the origin this build runs on: a path inside the my-3go site, which is the only place this
+       account can still publish to. It is a different origin from the one 1.1.3 used, so the
+       storage the app had there has to be carried across - see migrate(). */
+    private static final String ORIGIN = "https://hassankmal52r5-crypto.github.io/my-3go/faculty/";
     private static final String HOST = "hassankmal52r5-crypto.github.io";
-    private static final String PREFIX = "/ayat-study/";
+    private static final String PREFIX = "/my-3go/faculty/";
+
+    /* where the app used to live, and the one key the whole of a student's progress sits under */
+    private static final String OLD_ORIGIN = "https://hassankmal52r5-crypto.github.io/ayat-study/";
+    private static final String STORE_KEY = "ayatStudyV1";
+    private static final String PREFS = "faculty";
+    private static final String P_MIG_DONE = "migrationDone";
     private static final int CONNECT_TIMEOUT = 5000;
     private static final int READ_TIMEOUT = 8000;
 
     private WebView web;
     private final HashMap<String, String> bundledHash = new HashMap<String, String>();
     private boolean manifestRead;
+
+    /* progress carried over from the old origin, base64 of the JSON blob, injected into the first
+       index.html this WebView is given and then dropped */
+    private String migBlob;
+    private boolean migInjected;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,13 +108,126 @@ public final class MainActivity extends Activity {
             }
         });
 
-        web.loadUrl(ORIGIN + "index.html");
+        migrate(new Runnable() {
+            @Override public void run() { web.loadUrl(ORIGIN + "index.html"); }
+        });
     }
 
     @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    /* ---- progress migration ----------------------------------------------- */
+
+    /**
+     * 1.1.3 and earlier ran on the ayat-study origin, where the student's progress lives under one
+     * localStorage key. This build runs on a different origin, whose storage starts empty, so the
+     * old value is read once out of the old origin in a WebView nobody sees and injected into the
+     * new origin before the app's own script runs.
+     *
+     * The read is only recorded as done when it either returned something or proved the old origin
+     * was reachable and genuinely empty. A read that failed because the phone was offline is
+     * retried on the next launch instead of being lost.
+     */
+    private void migrate(final Runnable then) {
+        final SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (p.getBoolean(P_MIG_DONE, false)) { then.run(); return; }
+
+        final WebView ghost = new WebView(this);
+        WebSettings gs = ghost.getSettings();
+        gs.setJavaScriptEnabled(true);
+        gs.setDomStorageEnabled(true);
+        gs.setDatabaseEnabled(true);
+        gs.setCacheMode(WebSettings.LOAD_NO_CACHE);
+
+        final boolean[] finished = new boolean[] { false };
+        final Runnable go = new Runnable() {
+            @Override public void run() {
+                if (finished[0]) return;
+                finished[0] = true;
+                try { ghost.destroy(); } catch (Throwable ignored) {}
+                then.run();
+            }
+        };
+
+        ghost.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) {
+                if (finished[0]) return;
+                v.evaluateJavascript(
+                    "(function(){try{var s=localStorage.getItem('" + STORE_KEY + "');return s?s:''}catch(e){return ''}})()",
+                    new ValueCallback<String>() {
+                        @Override public void onReceiveValue(String raw) {
+                            String value = unquote(raw);
+                            if (value != null && value.length() > 2) {
+                                migBlob = Base64.encodeToString(value.getBytes(Charset.forName("UTF-8")),
+                                                                Base64.NO_WRAP);
+                                p.edit().putBoolean(P_MIG_DONE, true).apply();
+                            } else {
+                                /* nothing there: only call it done if the old origin answered */
+                                byte[] probe = http(OLD_ORIGIN + "content-manifest.json?t="
+                                                    + System.currentTimeMillis());
+                                if (probe != null && probe.length > 0) {
+                                    p.edit().putBoolean(P_MIG_DONE, true).apply();
+                                }
+                            }
+                            go.run();
+                        }
+                    });
+            }
+        });
+
+        /* a ghost that never finishes must not hold the app shut */
+        new Handler().postDelayed(go, 7000);
+        ghost.loadUrl(OLD_ORIGIN + "__migrate");
+    }
+
+    /* evaluateJavascript hands back a JSON-encoded string; take the string out of it */
+    private String unquote(String raw) {
+        if (raw == null) return null;
+        if (raw.length() >= 2 && raw.startsWith("\"") && raw.endsWith("\"")) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 1; i < raw.length() - 1; i++) {
+                char c = raw.charAt(i);
+                if (c == '\\' && i + 1 < raw.length() - 1) {
+                    char n = raw.charAt(++i);
+                    if (n == 'n') b.append('\n');
+                    else if (n == 't') b.append('\t');
+                    else if (n == 'r') b.append('\r');
+                    else if (n == 'u' && i + 4 < raw.length()) {
+                        try {
+                            b.append((char) Integer.parseInt(raw.substring(i + 1, i + 5), 16));
+                            i += 4;
+                        } catch (Throwable ignored) {}
+                    } else b.append(n);
+                } else b.append(c);
+            }
+            return b.toString();
+        }
+        return raw.equals("null") ? null : raw;
+    }
+
+    /* the first index.html the app is given carries the carried-over progress, before its own
+       script reads storage */
+    private byte[] withMigration(byte[] html) {
+        if (html == null || migBlob == null || migInjected) return html;
+        migInjected = true;
+        try {
+            String s = new String(html, "UTF-8");
+            String script = "<script>try{if(!localStorage.getItem('" + STORE_KEY + "')&&typeof atob==='function')"
+                + "{localStorage.setItem('" + STORE_KEY + "',decodeURIComponent(escape(atob('" + migBlob + "'))))}}"
+                + "catch(e){}</script>";
+            int at = s.indexOf("<head");
+            if (at >= 0) {
+                int gt = s.indexOf('>', at);
+                if (gt > 0) s = s.substring(0, gt + 1) + script + s.substring(gt + 1);
+                else s = script + s;
+            } else s = script + s;
+            return s.getBytes("UTF-8");
+        } catch (Throwable t) {
+            return html;
+        }
     }
 
     /* ---- routing ---------------------------------------------------------- */
@@ -113,6 +245,9 @@ public final class MainActivity extends Activity {
 
         if (rel.equals("content-manifest.json") || rel.equals("content-config.json")) {
             return live(rel);
+        }
+        if (rel.equals("index.html")) {
+            return respond(rel, withMigration(assetBytes(rel)));
         }
         if (h != null && h.length() > 0 && rel.endsWith(".js")) {
             if (h.equals(bundled(rel))) return asset(rel);
