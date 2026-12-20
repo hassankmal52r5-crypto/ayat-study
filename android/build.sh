@@ -36,7 +36,7 @@ WORK="$(mktemp -d)"
 mkdir -p "$WORK/res/values" "$WORK/res/mipmap-xhdpi" "$WORK/gen" "$WORK/obj" "$WORK/dex" "$WORK/assets/www"
 
 echo "== assets"
-(cd "$REPO" && tar cf - --exclude=.git --exclude=android --exclude=tools --exclude=sw.js .) \
+(cd "$REPO" && tar cf - --exclude=.git --exclude=android --exclude=tools .) \
   | (cd "$WORK/assets/www" && tar xf -)
 
 echo "== res"

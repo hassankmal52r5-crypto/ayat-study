@@ -63,6 +63,11 @@ public final class MainActivity extends Activity {
     private static final int CONNECT_TIMEOUT = 5000;
     private static final int READ_TIMEOUT = 8000;
 
+    /* what this build is: shown on screen on every open, and served as build.json inside the APK */
+    private static final String APP_VERSION = "1.1.5";
+    private static final String APP_BUILD = "2026-12-20T1038";
+    private static final String APP_COMMIT = "0d2fd6d";
+
     private WebView web;
     private final HashMap<String, String> bundledHash = new HashMap<String, String>();
     private boolean manifestRead;
@@ -106,6 +111,11 @@ public final class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Throwable ignored) {}
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                showBuildChip(view);
+            }
         });
 
         migrate(new Runnable() {
@@ -115,8 +125,54 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        /* one step up each time: viewer, then lecture to its subject, then subject to the semester
+           picker, and only when the page says there is nothing above does back leave the app */
+        if (web == null) { exitApp(); return; }
+        try {
+            web.evaluateJavascript(BACK_JS, new ValueCallback<String>() {
+                @Override public void onReceiveValue(String value) {
+                    String v = value == null ? "" : value.replace("\"", "").trim();
+                    if (!"up".equals(v) && !"overlay".equals(v) && !"viewer".equals(v)) exitApp();
+                }
+            });
+        } catch (Throwable t) {
+            exitApp();
+        }
+    }
+
+    /* leaves the app the way the platform expects; finish() is the fallback if super refuses */
+    private void exitApp() {
+        try { super.onBackPressed(); } catch (Throwable t) { try { finish(); } catch (Throwable ignored) {} }
+    }
+
+    /* the page's own back controls are the stack: the shell's overlay closers first (tour, viewers),
+       then .back one level up (lecture to its subject, subject to its semester, semester to the
+       picker), and the semester picker is the top, so that is where back leaves the app. */
+    private static final String BACK_JS =
+        "(function(){try{"
+        + "var H=window.__bkHooks;"
+        + "if(H&&H.overlays){for(var i=0;i<H.overlays.length;i++){try{if(H.overlays[i]())return 'overlay'}catch(e){}}}"
+        + "var b=document.querySelector('#hdr .back');if(b){b.click();return 'up';}"
+        + "if(document.querySelector('[onclick*=\\\"goSem(\\\"]'))return 'exit';"
+        + "if(document.querySelector('[onclick*=\\\"goSubj(\\\"]')&&typeof window.goHome==='function'){window.goHome();return 'up';}"
+        + "return 'exit';}catch(e){return 'exit';}})()";
+
+    /* a small chip with the version and the build, on every open, gone after ten seconds or a tap */
+    private void showBuildChip(WebView view) {
+        String js = "(function(){try{"
+            + "if(document.getElementById('__buildchip'))return;"
+            + "var d=document.createElement('div');d.id='__buildchip';d.setAttribute('dir','ltr');"
+            + "d.textContent='v" + APP_VERSION + " \\u00b7 " + APP_BUILD + "';"
+            + "d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483647;"
+            + "font:11px/1.4 system-ui,sans-serif;color:#4c1d95;background:rgba(255,255,255,.93);"
+            + "border:1px solid #ddd6fe;border-radius:8px;padding:3px 7px;"
+            + "box-shadow:0 1px 4px rgba(0,0,0,.12);opacity:.95;transition:opacity .6s';"
+            + "d.onclick=function(){try{d.remove()}catch(e){}};"
+            + "document.body.appendChild(d);"
+            + "setTimeout(function(){d.style.opacity='0';"
+            + "setTimeout(function(){try{d.remove()}catch(e){}},700)},10000);"
+            + "}catch(e){}})();";
+        try { view.evaluateJavascript(js, null); } catch (Throwable ignored) {}
     }
 
     /* ---- progress migration ----------------------------------------------- */
