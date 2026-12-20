@@ -19,14 +19,13 @@
    - Cache lookups fall back to the same path with the query string ignored, so a file that was
      cached under one ?v= is still served when the page asks for another.
 */
-const BUILD = "2026-12-20T1408";
+const BUILD = "2026-12-20T1549";
 const CACHE = "ayatstudy-" + BUILD;
 const PREFIX = "ayatstudy-";
 
 /* the shell and the scripts index.html loads directly */
 const CORE = [
   "index.html",
-  "access.js?v=1",
   "./",
   "manifest.webmanifest",
   "icon-192.svg",
