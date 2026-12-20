@@ -200,7 +200,7 @@ function st(sid){ if(!S[sid])S[sid]={read:[],flash:{},quizBest:0,quizAtt:0,recal
 // migrate pilot single-lecture progress to per-lecture keys
 if(S.ct&&!S.ct1){S.ct1=S.ct;delete S.ct}
 if(S.bio&&!S.bio1){S.bio1=S.bio;delete S.bio}
-if(!S.lang)S.lang={};
+S.lang={};
 
 let cur=null, tab="learn", qi=0, qscore=0, qmiss=[], qlock=false;
 let fi=0, flipped=false, deck=null, deckMode="all";
@@ -327,15 +327,7 @@ function figCard(f){
 }
 window.figCard=figCard;
 
-function toggleLang(btn,secid){
- S.lang[secid]=!S.lang[secid];save();
- const card=btn.closest(".sec");
- card.classList.toggle("show-ar",S.lang[secid]);
- btn.classList.toggle("on",S.lang[secid]);
- btn.setAttribute("aria-checked",S.lang[secid]?"true":"false");
- btn.querySelector(".knob").textContent=S.lang[secid]?"ع":"EN";
-}
-window.toggleLang=toggleLang;
+function toggleLang(btn,secid){const on=!window.__arLive;window.__arLive=on;document.querySelectorAll("#app .card.sec").forEach(function(c){c.classList.toggle("show-ar",on);var b=c.querySelector(".langbtn");if(b){b.classList.toggle("on",on);b.setAttribute("aria-checked",on?"true":"false");var k=b.querySelector(".knob");if(k)k.textContent=on?"\u0639":"EN";}});} window.toggleLang=toggleLang;
 
 function toggleTerm(el){ const n=el.nextElementSibling; n.style.display=n.style.display==="block"?"none":"block"; }
 window.toggleTerm=toggleTerm;
@@ -360,11 +352,11 @@ window.openPic=openPic;
 function hydrate(){document.querySelectorAll('img[data-f]:not([src])').forEach(i=>{const v=window.FIGDATA&&FIGDATA[i.dataset.f];if(v)i.src=v})}
 window.hydrate=hydrate;
 new MutationObserver(hydrate).observe(document.documentElement,{childList:true,subtree:true});
-function learn(sid){
+function learn(sid){window.__arLive=false;
  const d=DATA[sid], s=st(sid);
  let h="";let secIdx=0;
  for(const sec of d.sections){
-  const arOn=S.lang[sec.id]!==false;
+  const arOn=false;
   h+=`<div class="card sec ${arOn?'show-ar':''}" data-sec="${sec.id}">
    <div class="sechead"><h3>${sec.title_en}</h3><button class="langbtn ${arOn?'on':''}" role="switch" aria-checked="${arOn?'true':'false'}" aria-label="Arabic translation" onclick="toggleLang(this,'${sec.id}')"><span class="knob">${arOn?'ع':'EN'}</span></button></div>
    <div class="sec-ar-title">${sec.title_ar||""}</div>`;
