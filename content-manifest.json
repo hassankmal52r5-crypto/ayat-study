@@ -1,6 +1,6 @@
 {
- "build": "2026-12-20T1330",
- "note": "Learn card: Arabic switch starts off in English and acts on its own card; applied through the lecture files so the installed APK gets it without a new APK",
+ "build": "2026-12-20T1344",
+ "note": "Radiographic Anatomy lecture 1, body cavities: the Arabic block is now Arabic only (dorsal, ventral, cranial, spinal, thoracic, abdominal, pelvic, abdominopelvic, diaphragm and peritoneum all in Arabic terms), no Latin left in it",
  "count": 70,
  "files": [
   {
@@ -40,8 +40,8 @@
   },
   {
    "f": "s1-anat.js",
-   "h": "ffdbbc2e87",
-   "b": 5738759
+   "h": "cfae47b9bc",
+   "b": 5738843
   },
   {
    "f": "s1-care-b.js",
@@ -350,7 +350,7 @@
   },
   {
    "f": "sw.js",
-   "h": "efb23b2f05",
+   "h": "0e447e4646",
    "b": 11565
   }
  ]
