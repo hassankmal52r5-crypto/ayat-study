@@ -89,7 +89,7 @@
 
   window.semSubs = semSubs;
   window.semCount = semCount;
-  window.goSem = function (n) { cur = "sem" + n; render(); window.scrollTo(0, 0); };
+  window.goSem = function (n) { cur = "sem" + n; render(); window.scrollTo(0, 0); try{window.__bkSync&&window.__bkSync()}catch(e){} };
 
   window.headerHome = function () {
     hdr.innerHTML = '<div class="hrow"><h1>Faculty of Radiology Level 2</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 · Semester 2 · offline</p>';
