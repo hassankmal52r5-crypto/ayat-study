@@ -1,5 +1,5 @@
 {
- "build": "2026-12-20T1520",
+ "build": "2026-12-20T1549",
  "note": "s1-anat batch 1: fifteen whole-slide captures replaced with the figures cut from the deck pages (labels intact, no slide background); figure captions now show one language instead of both",
  "count": 70,
  "files": [
@@ -40,8 +40,8 @@
   },
   {
    "f": "s1-anat.js",
-   "h": "6ddb07c43c",
-   "b": 6027906
+   "h": "c334d7340d",
+   "b": 6223495
   },
   {
    "f": "s1-care-b.js",
@@ -350,7 +350,7 @@
   },
   {
    "f": "sw.js",
-   "h": "fe8f066fee",
+   "h": "f4c9893015",
    "b": 11565
   }
  ]
