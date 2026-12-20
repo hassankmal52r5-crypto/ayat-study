@@ -1,6 +1,6 @@
 {
- "build": "2026-12-20T1419",
- "note": "Radiographic Anatomy 1: the abdominal-regions diagram was on the Body cavities card, where it does not belong; it now sits on the Nine regions card with its own caption and Body cavities has no figure",
+ "build": "2026-12-20T1425",
+ "note": "Figure sweep: five figures arrays trimmed to the ones that belong (anat3_scaphoid 3->1, anat5_functions 1->0, anat5_overview 4->1, elec2_multimeter 9->6, elec2_sine 2->2)",
  "count": 70,
  "files": [
   {
@@ -40,8 +40,8 @@
   },
   {
    "f": "s1-anat.js",
-   "h": "87e77abe4f",
-   "b": 5738862
+   "h": "005f7d1851",
+   "b": 5524307
   },
   {
    "f": "s1-care-b.js",
@@ -55,8 +55,8 @@
   },
   {
    "f": "s1-elec.js",
-   "h": "5621d907bc",
-   "b": 3252970
+   "h": "6465de730e",
+   "b": 3094171
   },
   {
    "f": "s1-fund-b.js",
@@ -350,7 +350,7 @@
   },
   {
    "f": "sw.js",
-   "h": "413e6aa8d2",
+   "h": "af63b94fa4",
    "b": 11565
   }
  ]
